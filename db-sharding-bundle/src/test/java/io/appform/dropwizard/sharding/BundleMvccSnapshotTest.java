@@ -91,7 +91,7 @@ class BundleMvccSnapshotTest {
         when(bootstrap.getHealthCheckRegistry()).thenReturn(mock(HealthCheckRegistry.class));
         when(bootstrap.getObjectMapper()).thenReturn(mock(ObjectMapper.class));
 
-        String dbUrl = "jdbc:h2:mem:mvcc_" + System.nanoTime() + ";DB_CLOSE_DELAY=-1";
+        String dbUrl = io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.url("mvcc_" + System.nanoTime());
 
         // writeBundle: creates schema; owns all inserts and updates
         val writeBundle = initBundle(new TestConfig(ShardedHibernateFactory.builder()
@@ -226,20 +226,23 @@ class BundleMvccSnapshotTest {
 
     private DataSourceFactory buildWriteDataSourceFactory(String dbUrl) {
         val ds = new DataSourceFactory();
-        ds.setDriverClass("org.h2.Driver");
+        ds.setDriverClass(io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.driverClass());
         ds.setUrl(dbUrl);
         ds.setValidationQuery("select 1");
+        io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.applyCredentials(ds);
+        io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.applyPoolLimits(ds);
         ds.setProperties(new HashMap<>(Map.of(
-                "hibernate.dialect", "org.hibernate.dialect.H2Dialect",
+                "hibernate.dialect", io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.dialect(),
                 "hibernate.hbm2ddl.auto", "create")));
         return ds;
     }
 
     private DataSourceFactory buildReadDataSourceFactory(String dbUrl) {
         val ds = new DataSourceFactory();
-        ds.setDriverClass("org.h2.Driver");
+        ds.setDriverClass(io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.driverClass());
         ds.setUrl(dbUrl);
         ds.setValidationQuery("select 1");
+        io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.applyCredentials(ds);
         // Pool configured exactly as production: autoCommit=false so reads open implicit
         // transactions, and pool_size=1 so the same physical connection is always reused
         // (close() returns it to the pool without resetting transaction state).
@@ -249,7 +252,7 @@ class BundleMvccSnapshotTest {
         ds.setInitialSize(1);
         ds.setDefaultTransactionIsolation(DataSourceFactory.TransactionIsolation.REPEATABLE_READ);
         ds.setProperties(new HashMap<>(Map.of(
-                "hibernate.dialect", "org.hibernate.dialect.H2Dialect",
+                "hibernate.dialect", io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.dialect(),
                 "hibernate.hbm2ddl.auto", "none"))); // schema already created by writeBundle
         return ds;
     }

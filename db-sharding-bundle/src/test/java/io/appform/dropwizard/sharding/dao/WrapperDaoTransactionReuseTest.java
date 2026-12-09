@@ -44,10 +44,12 @@ class WrapperDaoTransactionReuseTest {
 
     private static Configuration getConfiguration(String dbName) {
         Configuration configuration = new Configuration();
-        configuration.setProperty("hibernate.dialect", "org.hibernate.dialect.H2Dialect");
-        configuration.setProperty("hibernate.connection.driver_class", "org.h2.Driver");
+        configuration.setProperty("hibernate.dialect", io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.dialect());
+        configuration.setProperty("hibernate.connection.driver_class", io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.driverClass());
         configuration.setProperty("hibernate.connection.url",
-                "jdbc:h2:mem:" + dbName + ";DB_CLOSE_DELAY=-1");
+                io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.url(dbName)
+                        + (io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.isH2() ? ";DB_CLOSE_DELAY=-1" : ""));
+        io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.applyCredentials(configuration);
         configuration.setProperty("hibernate.hbm2ddl.auto", "create-drop");
         configuration.setProperty("hibernate.current_session_context_class", "managed");
         return configuration;

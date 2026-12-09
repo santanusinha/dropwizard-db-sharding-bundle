@@ -97,16 +97,18 @@ public class ParentChildTest {
     void testQueryingByChildColumn() {
         List<String> childColumnValues = List.of(CHILD_A_COLUMN_VALUE);
 
+        // Hibernate 7 removed implicit subtype treat() in the Criteria API: a subtype
+        // attribute on a supertype path now fails. The spec-compliant form uses an
+        // explicit treat(), asserted below.
         for (String childValue : childColumnValues) {
             QuerySpec<ParentClass, ParentClass> wrondQuerySpec = (queryRoot, query, criteriaBuilder) -> {
                 query.where(QueryUtils.equalityFilter(criteriaBuilder, queryRoot, "childAColumn", childValue));
             };
-            var res = parentClassRelationalDao.select(PARENT_KEY, wrondQuerySpec, 0, Integer.MAX_VALUE);
-            Assertions.assertNotNull(res);
+            Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> parentClassRelationalDao.select(PARENT_KEY, wrondQuerySpec, 0, Integer.MAX_VALUE));
         }
 
-
-//        // FIX FOR ABOVE ISSUE
+        // FIX FOR ABOVE ISSUE
         Assertions.assertDoesNotThrow(() -> {
             QuerySpec<ParentClass, ParentClass> querySpec = (queryRoot, query, criteriaBuilder) -> {
                 Root<ChildAClass> childAClassRoot = criteriaBuilder.treat(queryRoot, ChildAClass.class);
@@ -188,9 +190,10 @@ public class ParentChildTest {
 
         private SessionFactory buildSessionFactory (String dbName){
             Configuration configuration = new Configuration();
-            configuration.setProperty("hibernate.dialect", "org.hibernate.dialect.H2Dialect");
-            configuration.setProperty("hibernate.connection.driver_class", "org.h2.Driver");
-            configuration.setProperty("hibernate.connection.url", "jdbc:h2:mem:" + dbName);
+            configuration.setProperty("hibernate.dialect", io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.dialect());
+            configuration.setProperty("hibernate.connection.driver_class", io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.driverClass());
+            configuration.setProperty("hibernate.connection.url", io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.url(dbName));
+            io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.applyCredentials(configuration);
             configuration.setProperty("hibernate.hbm2ddl.auto", "create");
             configuration.setProperty("hibernate.current_session_context_class", "managed");
             configuration.setProperty("hibernate.show_sql", "true");

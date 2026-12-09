@@ -70,10 +70,11 @@ public class RelationalDaoTest {
     private SessionFactory buildSessionFactory(String dbName) {
         Configuration configuration = new Configuration();
         configuration.setProperty("hibernate.dialect",
-                                  "org.hibernate.dialect.H2Dialect");
+                                  io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.dialect());
         configuration.setProperty("hibernate.connection.driver_class",
-                                  "org.h2.Driver");
-        configuration.setProperty("hibernate.connection.url", "jdbc:h2:mem:" + dbName);
+                                  io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.driverClass());
+        configuration.setProperty("hibernate.connection.url", io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.url(dbName));
+        io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.applyCredentials(configuration);
         configuration.setProperty("hibernate.hbm2ddl.auto", "create");
         configuration.setProperty("hibernate.current_session_context_class", "managed");
         configuration.addAnnotatedClass(RelationalEntity.class);

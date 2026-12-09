@@ -17,7 +17,9 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "relations")
+// Distinct table from RelationalEntity: MySQL rejects the generated-identity id DDL when
+// both entities share one table (only one auto column allowed, must be a key).
+@Table(name = "relations_ai")
 public class RelationalEntityWithAIKey {
 
     @Id
