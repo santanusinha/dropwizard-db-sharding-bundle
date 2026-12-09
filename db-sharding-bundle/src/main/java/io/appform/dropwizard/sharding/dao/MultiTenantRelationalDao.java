@@ -219,6 +219,8 @@ public class MultiTenantRelationalDao<T> implements ShardedDao<T> {
             criteriaQuery.select(criteriaBuilder.count(root));
             querySpec.apply(root, criteriaQuery, criteriaBuilder);
             Query<Long> query = session.createQuery(criteriaQuery);
+            // Fresh criteria queries never hit Hibernate 6.6's identity-keyed plan cache; skip inserting (issue #206)
+            query.setQueryPlanCacheable(false);
             return query.getSingleResult();
         }
 

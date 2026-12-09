@@ -1374,7 +1374,10 @@ public class MultiTenantLookupDao<T> implements ShardedDao<T> {
             val criteria = builder.createQuery(entityClass);
             val root = criteria.from(entityClass);
             criteria.where(equalityFilter(builder, root, keyField.getName(), lookupKey));
-            return uniqueResult(session.createQuery(criteria).setLockMode(lockMode));
+            // Fresh criteria queries never hit Hibernate 6.6's identity-keyed plan cache; skip inserting (issue #206)
+            val query = session.createQuery(criteria);
+            query.setQueryPlanCacheable(false);
+            return uniqueResult(query.setLockMode(lockMode));
         }
 
         /**
@@ -1436,7 +1439,10 @@ public class MultiTenantLookupDao<T> implements ShardedDao<T> {
             val criteria = builder.createQuery(entityClass);
             val root = criteria.from(entityClass);
             querySpec.apply(root, criteria, builder);
-            return list(session.createQuery(criteria));
+            // Fresh criteria queries never hit Hibernate 6.6's identity-keyed plan cache; skip inserting (issue #206)
+            val query = session.createQuery(criteria);
+            query.setQueryPlanCacheable(false);
+            return list(query);
         }
 
         /**
@@ -1454,6 +1460,8 @@ public class MultiTenantLookupDao<T> implements ShardedDao<T> {
             criteriaQuery.select(criteriaBuilder.count(root));
             criteria.apply(root, criteriaQuery, criteriaBuilder);
             Query<Long> query = session.createQuery(criteriaQuery);
+            // Fresh criteria queries never hit Hibernate 6.6's identity-keyed plan cache; skip inserting (issue #206)
+            query.setQueryPlanCacheable(false);
             return query.getSingleResult();
         }
 
