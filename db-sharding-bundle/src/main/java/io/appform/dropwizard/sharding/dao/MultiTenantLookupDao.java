@@ -1397,7 +1397,7 @@ public class MultiTenantLookupDao<T> implements ShardedDao<T> {
          */
         void update(T entity) {
             currentSession().evict(entity); //Detach .. otherwise update is a no-op
-            currentSession().update(entity);
+            currentSession().merge(entity);
         }
 
         /**
@@ -1468,7 +1468,7 @@ public class MultiTenantLookupDao<T> implements ShardedDao<T> {
         boolean delete(String id) {
             return Optional.ofNullable(getLocked(id, LockModeType.PESSIMISTIC_WRITE))
                     .map(object -> {
-                        currentSession().delete(object);
+                        currentSession().remove(object);
                         return true;
                     })
                     .orElse(false);

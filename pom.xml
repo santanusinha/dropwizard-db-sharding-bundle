@@ -6,7 +6,7 @@
 
     <groupId>io.appform.dropwizard.sharding</groupId>
     <artifactId>db-sharding-bundle-root</artifactId>
-    <version>2.1.12-HIBERNATE6-RC7</version>
+    <version>2.1.12-HIBERNATE7-EA1</version>
     <packaging>pom</packaging>
     <name>Dropwizard Database Sharding Bundle Root</name>
     <url>https://github.com/santanusinha/dropwizard-db-sharding-bundle</url>
@@ -89,9 +89,9 @@
         <dropwizard.version>2.1.12</dropwizard.version>
 
         <!-- Hibernate 6 stack -->
-        <hibernate.version>6.6.53.Final</hibernate.version>
+        <hibernate.version>7.2.26.Final</hibernate.version>
         <hibernate-validator.version>6.2.5.Final</hibernate-validator.version>
-        <jackson-datatype-hibernate6.version>2.16.1</jackson-datatype-hibernate6.version>
+        <jackson-datatype-hibernate7.version>2.23.0</jackson-datatype-hibernate7.version>
         <jasypt-hibernate6.version>1.9.6</jasypt-hibernate6.version>
 
         <!-- JAXB 4.x stack (overrides dropwizard-bom's 2.3.3 pin) -->

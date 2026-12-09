@@ -1,12 +1,16 @@
 package io.appform.dropwizard.sharding.dao;
 
 import io.dropwizard.util.Generics;
+import jakarta.persistence.EntityExistsException;
 import jakarta.persistence.criteria.CriteriaQuery;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.hibernate.Hibernate;
 import org.hibernate.HibernateException;
 import org.hibernate.NonUniqueResultException;
 import org.hibernate.Session;
+import org.hibernate.ReplicationMode;
+import org.hibernate.engine.spi.SessionFactoryImplementor;
+import org.hibernate.engine.spi.SharedSessionContractImplementor;
 import org.hibernate.SessionFactory;
 import org.hibernate.query.Query;
 
@@ -175,15 +179,34 @@ public class AbstractDAO<E> {
      * checks (see the manual for discussion of unsaved-value checking).
      * <p>
      * This operation cascades to associated instances if the association is mapped with
-     * <code>cascade="save-update"</code>.
+     * <code>cascade="persist"</code> or <code>cascade="merge"</code>.
      * </p>
      *
      * @param entity a transient or detached instance containing new or updated state
      * @throws HibernateException
-     * @see Session#saveOrUpdate(Object)
+     * @see Session#merge(Object)
      */
     protected E persist(E entity) throws HibernateException {
-        currentSession().saveOrUpdate(requireNonNull(entity));
+        requireNonNull(entity);
+        final Session session = currentSession();
+        if (session.contains(entity)) {
+            return (E) session.merge(entity);
+        }
+        final var mappingMetamodel = ((SessionFactoryImplementor) sessionFactory).getRuntimeMetamodels()
+                .getMappingMetamodel();
+        final var entityDescriptor = mappingMetamodel.isEntityClass(entityClass)
+                ? mappingMetamodel.locateEntityDescriptor(entityClass)
+                : mappingMetamodel.findEntityDescriptor(entity.getClass());
+        if (Boolean.TRUE.equals(entityDescriptor.isTransient(entity, (SharedSessionContractImplementor) session))) {
+            // Transient (unsaved) entity: persist writes generated ids back onto this instance.
+            session.persist(entity);
+            return entity;
+        }
+        // Detached entity (saved earlier outside this session). Hibernate 6's saveOrUpdate
+        // reattached the given instance in place; Hibernate 7 removed it. Replicate in
+        // OVERWRITE mode reattaches the same instance (with its current values) to the
+        // session, preserving the old in-place-mutation semantics for callers.
+        session.replicate(entity, ReplicationMode.OVERWRITE);
         return entity;
     }
 

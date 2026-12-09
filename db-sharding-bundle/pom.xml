@@ -7,7 +7,7 @@
     <parent>
         <groupId>io.appform.dropwizard.sharding</groupId>
         <artifactId>db-sharding-bundle-parent</artifactId>
-        <version>2.1.12-HIBERNATE6-RC7</version>
+        <version>2.1.12-HIBERNATE7-EA1</version>
         <relativePath>../db-sharding-bundle-parent/pom.xml</relativePath>
     </parent>
 
@@ -69,7 +69,7 @@
         </dependency>
         <dependency>
             <groupId>com.fasterxml.jackson.datatype</groupId>
-            <artifactId>jackson-datatype-hibernate6</artifactId>
+            <artifactId>jackson-datatype-hibernate7</artifactId>
         </dependency>
         <dependency>
             <groupId>com.github.phaneesh</groupId>
@@ -89,6 +89,18 @@
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
             <version>${h2.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>9.4.0</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mariadb.jdbc</groupId>
+            <artifactId>mariadb-java-client</artifactId>
+            <version>3.5.7</version>
             <scope>test</scope>
         </dependency>
         <dependency>

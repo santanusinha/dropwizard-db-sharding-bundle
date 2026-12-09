@@ -174,7 +174,7 @@ public class MultiTenantRelationalDao<T> implements ShardedDao<T> {
 
         void update(T oldEntity, T entity) {
             currentSession().evict(oldEntity); //Detach ... otherwise update is a no-op
-            currentSession().update(entity);
+            currentSession().merge(entity);
         }
 
         List<T> select(SelectParam selectParam) {
