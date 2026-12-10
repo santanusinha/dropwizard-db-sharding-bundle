@@ -43,6 +43,14 @@ public class ReadOnlyForRelationalDao<T> extends OpContext<List<T>> {
         if (null == result || result.isEmpty()) {
             return null;
         }
+        // Hibernate 7.3+ marks collections of read-only entities read-only; consumers of this
+        // context (e.g. readAugmentParent) are contractually allowed to mutate the loaded
+        // entities, including replacing a mapped collection. Detach them so those mutations
+        // are plain field writes instead of a flush-time
+        // "Immutable collection dereferenced by owner" failure. Evict issues no SQL.
+        if (session.isDefaultReadOnly()) {
+            result.forEach(session::evict);
+        }
         operations.forEach(operation -> operation.accept(result));
         return result;
     }

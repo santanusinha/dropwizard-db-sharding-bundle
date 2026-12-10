@@ -89,7 +89,7 @@
         <dropwizard.version>2.1.12</dropwizard.version>
 
         <!-- Hibernate 6 stack -->
-        <hibernate.version>7.2.26.Final</hibernate.version>
+        <hibernate.version>7.4.18.Final</hibernate.version>
         <hibernate-validator.version>6.2.5.Final</hibernate-validator.version>
         <jackson-datatype-hibernate7.version>2.23.0</jackson-datatype-hibernate7.version>
         <jasypt-hibernate6.version>1.9.6</jasypt-hibernate6.version>
