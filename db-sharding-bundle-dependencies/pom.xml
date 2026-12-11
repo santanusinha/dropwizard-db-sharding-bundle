@@ -7,7 +7,7 @@
     <parent>
         <groupId>io.appform.dropwizard.sharding</groupId>
         <artifactId>db-sharding-bundle-root</artifactId>
-        <version>2.1.12-HIBERNATE6-RC7</version>
+        <version>2.1.12-HIBERNATE7-EA1</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
@@ -33,6 +33,9 @@
                 <artifactId>hibernate-envers</artifactId>
                 <version>${hibernate.version}</version>
             </dependency>
+            <!-- NOTE: hibernate-validator stays at 6.2.5 (javax validation) to match
+                 Dropwizard 2.1's javax.validation stack. Hibernate 7 does not require it:
+                 ValidationMode.AUTO simply finds no jakarta provider and skips bean validation. -->
             <dependency>
                 <groupId>org.hibernate.validator</groupId>
                 <artifactId>hibernate-validator</artifactId>
@@ -40,8 +43,8 @@
             </dependency>
             <dependency>
                 <groupId>com.fasterxml.jackson.datatype</groupId>
-                <artifactId>jackson-datatype-hibernate6</artifactId>
-                <version>${jackson-datatype-hibernate6.version}</version>
+                <artifactId>jackson-datatype-hibernate7</artifactId>
+                <version>${jackson-datatype-hibernate7.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.phaneesh</groupId>

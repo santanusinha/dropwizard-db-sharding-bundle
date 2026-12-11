@@ -48,13 +48,16 @@ public abstract class BundleBasedTestBase {
 
     private DataSourceFactory createConfig(String dbName) {
         Map<String, String> properties = Maps.newHashMap();
-        properties.put("hibernate.dialect", "org.hibernate.dialect.H2Dialect");
+        properties.put("hibernate.dialect", io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.dialect());
         properties.put("hibernate.hbm2ddl.auto", "create");
+        properties.putAll(io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.hibernateProperties());
 
         DataSourceFactory shard = new DataSourceFactory();
-        shard.setDriverClass("org.h2.Driver");
-        shard.setUrl("jdbc:h2:mem:" + dbName);
+        shard.setDriverClass(io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.driverClass());
+        shard.setUrl(io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.url(dbName));
         shard.setValidationQuery("select 1");
+        io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.applyCredentials(shard);
+        io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.applyPoolLimits(shard);
         shard.setProperties(properties);
 
         return shard;
