@@ -1,7 +1,6 @@
 package io.appform.dropwizard.sharding.dao;
 
 import io.dropwizard.util.Generics;
-import jakarta.persistence.EntityExistsException;
 import jakarta.persistence.criteria.CriteriaQuery;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.hibernate.Hibernate;
@@ -190,7 +189,7 @@ public class AbstractDAO<E> {
         requireNonNull(entity);
         final Session session = currentSession();
         if (session.contains(entity)) {
-            return (E) session.merge(entity);
+            return entity;
         }
         final var mappingMetamodel = ((SessionFactoryImplementor) sessionFactory).getRuntimeMetamodels()
                 .getMappingMetamodel();

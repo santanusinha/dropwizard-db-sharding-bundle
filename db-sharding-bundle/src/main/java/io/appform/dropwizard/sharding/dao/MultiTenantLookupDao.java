@@ -1396,8 +1396,12 @@ public class MultiTenantLookupDao<T> implements ShardedDao<T> {
          * @param entity The entity to be updated in the shard.
          */
         void update(T entity) {
-            currentSession().evict(entity); //Detach .. otherwise update is a no-op
-            currentSession().merge(entity);
+            final Session session = currentSession();
+            if (!session.contains(entity)) {
+                // Keep any existing managed instance in the L1 cache so merge() copies fields
+                // in memory without issuing an extra SELECT (evicting first forced a reload).
+                session.merge(entity);
+            }
         }
 
         /**
