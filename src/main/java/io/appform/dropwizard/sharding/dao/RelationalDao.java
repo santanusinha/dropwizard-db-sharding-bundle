@@ -154,7 +154,7 @@ public class RelationalDao<T> implements ShardedDao<T> {
         delegate.save(context, entity, handler);
     }
 
-    <U> void save(LockedContext<U> context, T entity, Function<T, T> handler, U parent) {
+    public <U> void save(LockedContext<U> context, T entity, Function<T, T> handler, U parent) {
         delegate.save(context, entity, handler, parent);
     }
 
@@ -193,7 +193,7 @@ public class RelationalDao<T> implements ShardedDao<T> {
      * update process fails.
      * @throws RuntimeException If an error occurs during the update process.
      */
-    <U> boolean update(
+    public <U> boolean update(
             LockedContext<U> context,
             DetachedCriteria criteria,
             UnaryOperator<T> updater,
@@ -217,7 +217,7 @@ public class RelationalDao<T> implements ShardedDao<T> {
      * @throws RuntimeException If any exception occurs during the update operation with scrolling
      *                          or if criteria are not met during the process.
      */
-    <U> boolean update(
+    public <U> boolean update(
             LockedContext<U> context,
             QuerySpec<T, T> querySpec,
             UnaryOperator<T> updater,
@@ -225,7 +225,7 @@ public class RelationalDao<T> implements ShardedDao<T> {
         return delegate.update(context, querySpec, updater, updateNext);
     }
 
-    <U> List<T> select(
+    public <U> List<T> select(
             LookupDao.ReadOnlyContext<U> context,
             DetachedCriteria criteria,
             int start,
@@ -247,7 +247,7 @@ public class RelationalDao<T> implements ShardedDao<T> {
      * @param numResults The number of results to retrieve from the query (pagination).
      * @return A List of query results of type T.
      */
-    <U> List<T> select(LookupDao.ReadOnlyContext<U> context, QuerySpec<T, T> querySpec, int start, int numResults) {
+    public <U> List<T> select(LookupDao.ReadOnlyContext<U> context, QuerySpec<T, T> querySpec, int start, int numResults) {
         return delegate.select(context.getDelegate(), querySpec, start, numResults);
     }
 
@@ -333,11 +333,11 @@ public class RelationalDao<T> implements ShardedDao<T> {
         return delegate.scrollUp(tenantId, inQuerySpec, inPointer, pageSize, sortFieldName);
     }
 
-    <U> List<T> select(RelationalDao.ReadOnlyContext<U> context, DetachedCriteria criteria, int first, int numResults) {
+    public <U> List<T> select(RelationalDao.ReadOnlyContext<U> context, DetachedCriteria criteria, int first, int numResults) {
         return delegate.select(context.getDelegate(), criteria, first, numResults);
     }
 
-    <U> List<T> select(RelationalDao.ReadOnlyContext<U> context, QuerySpec<T, T> querySpec, int first, int numResults) {
+    public <U> List<T> select(RelationalDao.ReadOnlyContext<U> context, QuerySpec<T, T> querySpec, int first, int numResults) {
         return delegate.select(context.getDelegate(), querySpec, first, numResults);
     }
 
@@ -450,7 +450,7 @@ public class RelationalDao<T> implements ShardedDao<T> {
         return delegate.saveAndGetExecutor(tenantId, parentKey, entity);
     }
 
-    <U> boolean createOrUpdate(
+    public <U> boolean createOrUpdate(
             LockedContext<U> context,
             DetachedCriteria criteria,
             UnaryOperator<T> updater,
@@ -459,7 +459,7 @@ public class RelationalDao<T> implements ShardedDao<T> {
         return delegate.createOrUpdate(context, criteria, updater, parent, entityGenerator);
     }
 
-    <U> boolean createOrUpdate(
+    public <U> boolean createOrUpdate(
             LockedContext<U> context,
             QuerySpec<T, T> querySpec,
             UnaryOperator<T> updater,

@@ -36,6 +36,8 @@ import io.appform.dropwizard.sharding.dao.MultiTenantCacheableRelationalDao;
 import io.appform.dropwizard.sharding.dao.MultiTenantLookupDao;
 import io.appform.dropwizard.sharding.dao.MultiTenantRelationalDao;
 import io.appform.dropwizard.sharding.dao.WrapperDao;
+import io.appform.dropwizard.sharding.dao.partition.MultiTenantPartitionAwareLookupDao;
+import io.appform.dropwizard.sharding.dao.partition.MultiTenantPartitionAwareRelationalDao;
 import io.appform.dropwizard.sharding.healthcheck.HealthCheckManager;
 import io.appform.dropwizard.sharding.hibernate.SessionFactoryFactory;
 import io.appform.dropwizard.sharding.hibernate.SessionFactoryManager;
@@ -226,6 +228,28 @@ public abstract class MultiTenantDBShardingBundleBase<T extends Configuration> e
         this.shardingOptions,
         shardInfoProviders,
         rootObserver);
+  }
+
+  /**
+   * Creates a lookup dao that restricts every operation to a partition. The partition attribute is the one
+   * annotated with {@link io.appform.dropwizard.sharding.dao.partition.PartitionColumn}. Use
+   * {@code forTenant(tenantId)} to get the tenant bound dao.
+   */
+  public <EntityType, PartitionType, T extends Configuration>
+  MultiTenantPartitionAwareLookupDao<EntityType, PartitionType> createPartitionAwareParentObjectDao(
+      Class<EntityType> clazz) {
+    return new MultiTenantPartitionAwareLookupDao<>(createParentObjectDao(clazz), clazz);
+  }
+
+  /**
+   * Creates a relational dao that restricts every operation to a partition. The partition attribute is the
+   * one annotated with {@link io.appform.dropwizard.sharding.dao.partition.PartitionColumn}. Use
+   * {@code forTenant(tenantId)} to get the tenant bound dao.
+   */
+  public <EntityType, PartitionType, T extends Configuration>
+  MultiTenantPartitionAwareRelationalDao<EntityType, PartitionType> createPartitionAwareRelatedObjectDao(
+      Class<EntityType> clazz) {
+    return new MultiTenantPartitionAwareRelationalDao<>(createRelatedObjectDao(clazz), clazz);
   }
 
   public <EntityType, T extends Configuration>
