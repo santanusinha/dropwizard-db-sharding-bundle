@@ -29,6 +29,8 @@ import io.appform.dropwizard.sharding.dao.CacheableRelationalDao;
 import io.appform.dropwizard.sharding.dao.LookupDao;
 import io.appform.dropwizard.sharding.dao.RelationalDao;
 import io.appform.dropwizard.sharding.dao.WrapperDao;
+import io.appform.dropwizard.sharding.dao.partition.PartitionAwareLookupDao;
+import io.appform.dropwizard.sharding.dao.partition.PartitionAwareRelationalDao;
 import io.appform.dropwizard.sharding.filters.TransactionFilter;
 import io.appform.dropwizard.sharding.listeners.TransactionListener;
 import io.appform.dropwizard.sharding.observers.TransactionObserver;
@@ -189,6 +191,26 @@ public abstract class DBShardingBundleBase<T extends Configuration> implements C
     RelationalDao<EntityType> createRelatedObjectDao(Class<EntityType> clazz) {
         return new RelationalDao<>(dbNamespace,
                 delegate.createRelatedObjectDao(clazz));
+    }
+
+    /**
+     * Creates a lookup dao that restricts every read to a partition. The partition attribute is the one
+     * annotated with {@link io.appform.dropwizard.sharding.dao.partition.PartitionColumn}.
+     */
+    public <EntityType, PartitionType, T extends Configuration>
+    PartitionAwareLookupDao<EntityType, PartitionType> createPartitionAwareParentObjectDao(
+            Class<EntityType> clazz) {
+        return new PartitionAwareLookupDao<>(createParentObjectDao(clazz), clazz);
+    }
+
+    /**
+     * Creates a relational dao that restricts every read to a partition. The partition attribute is the one
+     * annotated with {@link io.appform.dropwizard.sharding.dao.partition.PartitionColumn}.
+     */
+    public <EntityType, PartitionType, T extends Configuration>
+    PartitionAwareRelationalDao<EntityType, PartitionType> createPartitionAwareRelatedObjectDao(
+            Class<EntityType> clazz) {
+        return new PartitionAwareRelationalDao<>(createRelatedObjectDao(clazz), clazz);
     }
 
     public <EntityType, T extends Configuration>

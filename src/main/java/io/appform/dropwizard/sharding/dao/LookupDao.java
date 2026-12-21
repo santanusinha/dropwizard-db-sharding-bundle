@@ -224,6 +224,31 @@ public class LookupDao<T> implements ShardedDao<T> {
         return delegate.lockAndGetExecutor(dbNamespace, id);
     }
 
+    public Optional<T> createOrUpdate(
+            String id,
+            UnaryOperator<Criteria> criteriaUpdater,
+            UnaryOperator<T> updater,
+            Supplier<T> entityGenerator) {
+        return delegate.createOrUpdate(dbNamespace, id, criteriaUpdater, updater, entityGenerator);
+    }
+
+    public boolean updateInLock(String id, UnaryOperator<Criteria> criteriaUpdater,
+                                Function<Optional<T>, T> updater) {
+        return delegate.updateInLock(dbNamespace, id, criteriaUpdater, updater);
+    }
+
+    public boolean update(String id, UnaryOperator<Criteria> criteriaUpdater, Function<Optional<T>, T> updater) {
+        return delegate.update(dbNamespace, id, criteriaUpdater, updater);
+    }
+
+    public LockedContext<T> lockAndGetExecutor(final String id, final UnaryOperator<Criteria> criteriaUpdater) {
+        return delegate.lockAndGetExecutor(dbNamespace, id, criteriaUpdater);
+    }
+
+    public boolean delete(String id, UnaryOperator<Criteria> criteriaUpdater) {
+        return delegate.delete(dbNamespace, id, criteriaUpdater);
+    }
+
     public ReadOnlyContext<T> readOnlyExecutor(String id) {
         return readOnlyExecutor(id, x -> x);
     }
@@ -467,6 +492,10 @@ public class LookupDao<T> implements ShardedDao<T> {
      */
     public List<T> get(List<String> keys) {
         return delegate.get(dbNamespace, keys);
+    }
+
+    public List<T> get(List<String> keys, UnaryOperator<DetachedCriteria> criteriaUpdater) {
+        return delegate.get(dbNamespace, keys, criteriaUpdater);
     }
 
 

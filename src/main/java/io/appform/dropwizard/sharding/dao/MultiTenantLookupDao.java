@@ -354,6 +354,94 @@ public class MultiTenantLookupDao<T> implements ShardedDao<T> {
     }
 
     /**
+     * Same as {@link #createOrUpdate(String, String, UnaryOperator, Supplier)} but the entity lookups are
+     * further narrowed by {@code criteriaUpdater} (e.g. to restrict to a partition).
+     */
+    public Optional<T> createOrUpdate(String tenantId,
+                                      String id,
+                                      UnaryOperator<Criteria> criteriaUpdater,
+                                      UnaryOperator<T> updater,
+                                      Supplier<T> entityGenerator) {
+        Preconditions.checkArgument(daos.containsKey(tenantId), "Unknown tenant: " + tenantId);
+        val shardId = shardCalculator.shardId(tenantId, id);
+        val dao = daos.get(tenantId).get(shardId);
+        val opContext = CreateOrUpdateByLookupKey.<T>builder()
+                .id(id)
+                .getLockedForWrite(key -> dao.getLockedForWrite(key, criteriaUpdater))
+                .entityGenerator(entityGenerator)
+                .saver(dao::save)
+                .mutator(updater)
+                .updater(dao::update)
+                .getter(key -> dao.get(key, criteriaUpdater))
+                .build();
+        return Optional.of(transactionExecutor.get(tenantId).execute(dao.sessionFactory,
+                false,
+                "createOrUpdate",
+                opContext, shardId));
+    }
+
+    /**
+     * Same as {@link #updateInLock(String, String, Function)} with the entity lookup narrowed by
+     * {@code criteriaUpdater}.
+     */
+    public boolean updateInLock(String tenantId,
+                                String id,
+                                UnaryOperator<Criteria> criteriaUpdater,
+                                Function<Optional<T>, T> updater) {
+        Preconditions.checkArgument(daos.containsKey(tenantId), "Unknown tenant: " + tenantId);
+        int shardId = shardCalculator.shardId(tenantId, id);
+        LookupDaoPriv dao = daos.get(tenantId).get(shardId);
+        return updateImpl(tenantId, id, key -> dao.getLockedForWrite(key, criteriaUpdater), updater, shardId);
+    }
+
+    /**
+     * Same as {@link #update(String, String, Function)} with the entity lookup narrowed by
+     * {@code criteriaUpdater}.
+     */
+    public boolean update(String tenantId,
+                          String id,
+                          UnaryOperator<Criteria> criteriaUpdater,
+                          Function<Optional<T>, T> updater) {
+        Preconditions.checkArgument(daos.containsKey(tenantId), "Unknown tenant: " + tenantId);
+        int shardId = shardCalculator.shardId(tenantId, id);
+        LookupDaoPriv dao = daos.get(tenantId).get(shardId);
+        return updateImpl(tenantId, id, key -> dao.get(key, criteriaUpdater), updater, shardId);
+    }
+
+    /**
+     * Same as {@link #lockAndGetExecutor(String, String)} with the locked read narrowed by
+     * {@code criteriaUpdater}.
+     */
+    public LockedContext<T> lockAndGetExecutor(String tenantId,
+                                               final String id,
+                                               final UnaryOperator<Criteria> criteriaUpdater) {
+        Preconditions.checkArgument(daos.containsKey(tenantId), "Unknown tenant: " + tenantId);
+        int shardId = shardCalculator.shardId(tenantId, id);
+        LookupDaoPriv dao = daos.get(tenantId).get(shardId);
+        return new LockedContext<>(tenantId, shardId, dao.sessionFactory,
+                () -> dao.getLockedForWrite(id, criteriaUpdater),
+                DaoType.LOOKUP, entityClass, shardInfoProviders.get(tenantId), observer);
+    }
+
+    /**
+     * Same as {@link #delete(String, String)} with the entity lookup narrowed by {@code criteriaUpdater}.
+     */
+    public boolean delete(String tenantId, String id, UnaryOperator<Criteria> criteriaUpdater) {
+        Preconditions.checkArgument(daos.containsKey(tenantId), "Unknown tenant: " + tenantId);
+        int shardId = shardCalculator.shardId(tenantId, id);
+        val dao = daos.get(tenantId).get(shardId);
+        val opContext = DeleteByLookupKey.builder()
+                .id(id)
+                .handler(key -> dao.delete(key, criteriaUpdater))
+                .build();
+        return transactionExecutor.get(tenantId).execute(dao.sessionFactory,
+                false,
+                "delete",
+                opContext,
+                shardId);
+    }
+
+    /**
      * Executes an update operation within the shard based on a predefined query defined in the
      * provided {@code updateOperationMeta}. This method is commonly used for performing batch updates
      * or modifications to entities matching specific criteria.
@@ -798,6 +886,13 @@ public class MultiTenantLookupDao<T> implements ShardedDao<T> {
      * @throws RuntimeException If an error occurs while querying the database.
      */
     public List<T> get(String tenantId, List<String> keys) {
+        return get(tenantId, keys, UnaryOperator.identity());
+    }
+
+    /**
+     * Same as {@link #get(String, List)} but lets clients refine the criteria used on every shard.
+     */
+    public List<T> get(String tenantId, List<String> keys, UnaryOperator<DetachedCriteria> criteriaUpdater) {
         Preconditions.checkArgument(daos.containsKey(tenantId), "Unknown tenant: " + tenantId);
         Map<Integer, List<String>> lookupKeysGroupByShards = keys.stream()
                 .collect(
@@ -805,8 +900,8 @@ public class MultiTenantLookupDao<T> implements ShardedDao<T> {
                                 Collectors.toList()));
         return lookupKeysGroupByShards.keySet().stream().map(shardId -> {
             try {
-                DetachedCriteria criteria = DetachedCriteria.forClass(entityClass)
-                        .add(Restrictions.in(keyField.getName(), lookupKeysGroupByShards.get(shardId)));
+                DetachedCriteria criteria = criteriaUpdater.apply(DetachedCriteria.forClass(entityClass)
+                        .add(Restrictions.in(keyField.getName(), lookupKeysGroupByShards.get(shardId))));
                 val opContext = Get.<List<T>, List<T>>builder()
                         .criteria(criteria)
                         .getter(daos.get(tenantId).get(shardId)::select)
@@ -1534,6 +1629,19 @@ public class MultiTenantLookupDao<T> implements ShardedDao<T> {
                     .add(Restrictions.eq(keyField.getName(), lookupKey))
                     .setLockMode(lockMode));
             return uniqueResult(criteria);
+        }
+
+        T getLockedForWrite(String lookupKey, UnaryOperator<Criteria> criteriaUpdater) {
+            return getLocked(lookupKey, criteriaUpdater, LockMode.PESSIMISTIC_WRITE);
+        }
+
+        boolean delete(String id, UnaryOperator<Criteria> criteriaUpdater) {
+            return Optional.ofNullable(getLockedForWrite(id, criteriaUpdater))
+                    .map(object -> {
+                        currentSession().delete(object);
+                        return true;
+                    })
+                    .orElse(false);
         }
 
         /**
