@@ -6,11 +6,11 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 import org.hibernate.Hibernate;
 import org.hibernate.HibernateException;
 import org.hibernate.NonUniqueResultException;
-import org.hibernate.Session;
 import org.hibernate.ReplicationMode;
-import org.hibernate.engine.spi.SessionFactoryImplementor;
-import org.hibernate.engine.spi.SharedSessionContractImplementor;
+import org.hibernate.Session;
 import org.hibernate.SessionFactory;
+import org.hibernate.engine.internal.ForeignKeys;
+import org.hibernate.engine.spi.SessionImplementor;
 import org.hibernate.query.Query;
 
 import java.util.List;
@@ -186,26 +186,17 @@ public class AbstractDAO<E> {
      * @see Session#merge(Object)
      */
     protected E persist(E entity) throws HibernateException {
-        requireNonNull(entity);
-        final var session = currentSession();
-        if (session.contains(entity)) {
+        final var session = (SessionImplementor) currentSession();
+        if (session.contains(requireNonNull(entity))) {
             return entity;
         }
-        final var mappingMetamodel = ((SessionFactoryImplementor) sessionFactory).getRuntimeMetamodels()
-                .getMappingMetamodel();
-        final var entityDescriptor = mappingMetamodel.isEntityClass(entityClass)
-                ? mappingMetamodel.locateEntityDescriptor(entityClass)
-                : mappingMetamodel.findEntityDescriptor(entity.getClass());
-        if (Boolean.TRUE.equals(entityDescriptor.isTransient(entity, (SharedSessionContractImplementor) session))) {
-            // Transient (unsaved) entity: persist writes generated ids back onto this instance.
+        // Null assumption checks the DB for assigned IDs, matching Hibernate 6 saveOrUpdate.
+        if (ForeignKeys.isTransient(null, entity, null, session)) {
             session.persist(entity);
-            return entity;
+        } else {
+            // Replicate reattaches this instance in place (preserving caller reference semantics).
+            session.replicate(entity, ReplicationMode.OVERWRITE);
         }
-        // Detached entity (saved earlier outside this session). Hibernate 6's saveOrUpdate
-        // reattached the given instance in place; Hibernate 7 removed it. Replicate in
-        // OVERWRITE mode reattaches the same instance (with its current values) to the
-        // session, preserving the old in-place-mutation semantics for callers.
-        session.replicate(entity, ReplicationMode.OVERWRITE);
         return entity;
     }
 
