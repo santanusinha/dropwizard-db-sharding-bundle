@@ -18,6 +18,7 @@
 package io.appform.dropwizard.sharding.dao;
 
 import com.google.common.collect.ImmutableList;
+import io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig;
 import com.google.common.collect.Lists;
 import io.appform.dropwizard.sharding.DBShardingBundleBase;
 import io.appform.dropwizard.sharding.ShardInfoProvider;
@@ -31,7 +32,6 @@ import io.appform.dropwizard.sharding.dao.testdata.entities.Transaction;
 import io.appform.dropwizard.sharding.observers.internal.TerminalTransactionObserver;
 import io.appform.dropwizard.sharding.query.QueryUtils;
 import io.appform.dropwizard.sharding.sharding.BalancedShardManager;
-import io.appform.dropwizard.sharding.sharding.ShardManager;
 import org.apache.commons.lang3.StringUtils;
 import org.hibernate.SessionFactory;
 import org.hibernate.boot.registry.StandardServiceRegistry;
@@ -62,11 +62,11 @@ public class CacheableLookupDaoTest {
     private SessionFactory buildSessionFactory(String dbName) {
         Configuration configuration = new Configuration();
         configuration.setProperty("hibernate.dialect",
-                io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.dialect());
+                TestDatabaseConfig.dialect());
         configuration.setProperty("hibernate.connection.driver_class",
-                io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.driverClass());
-        configuration.setProperty("hibernate.connection.url", io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.url(dbName));
-        io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.applyCredentials(configuration);
+                TestDatabaseConfig.driverClass());
+        configuration.setProperty("hibernate.connection.url", TestDatabaseConfig.url(dbName));
+        TestDatabaseConfig.applyCredentials(configuration);
         configuration.setProperty("hibernate.hbm2ddl.auto", "create");
         configuration.setProperty("hibernate.current_session_context_class", "managed");
         configuration.addAnnotatedClass(TestEntity.class);
@@ -87,9 +87,9 @@ public class CacheableLookupDaoTest {
         for (int i = 0; i < 2; i++) {
             sessionFactories.add(buildSessionFactory(String.format("db_%d", i)));
         }
-        final ShardManager shardManager = new BalancedShardManager(sessionFactories.size());
-        final ShardInfoProvider shardInfoProvider = new ShardInfoProvider("default");
-        final ShardingBundleOptions shardingBundleOptions = new ShardingBundleOptions();
+        final var shardManager = new BalancedShardManager(sessionFactories.size());
+        final var shardInfoProvider = new ShardInfoProvider("default");
+        final var shardingBundleOptions = new ShardingBundleOptions();
         lookupDao = new CacheableLookupDao<>(DBShardingBundleBase.DEFAULT_NAMESPACE,
                 new MultiTenantCacheableLookupDao<>(
                         Map.of(DBShardingBundleBase.DEFAULT_NAMESPACE, sessionFactories),

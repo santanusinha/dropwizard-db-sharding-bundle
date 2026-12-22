@@ -18,6 +18,7 @@
 package io.appform.dropwizard.sharding.dao;
 
 import com.google.common.collect.ImmutableList;
+import io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig;
 import io.appform.dropwizard.sharding.ShardInfoProvider;
 import io.appform.dropwizard.sharding.caching.LookupCache;
 import io.appform.dropwizard.sharding.caching.RelationalCache;
@@ -59,13 +60,13 @@ public class MultiTenantCacheableLookupDaoTest {
   private MultiTenantCacheableRelationalDao<Audit> auditDao;
 
   private SessionFactory buildSessionFactory(String dbName) {
-    Configuration configuration = new Configuration();
+    final var configuration = new Configuration();
     configuration.setProperty("hibernate.dialect",
-        io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.dialect());
+        TestDatabaseConfig.dialect());
     configuration.setProperty("hibernate.connection.driver_class",
-        io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.driverClass());
-    configuration.setProperty("hibernate.connection.url", io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.url(dbName));
-        io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.applyCredentials(configuration);
+        TestDatabaseConfig.driverClass());
+    configuration.setProperty("hibernate.connection.url", TestDatabaseConfig.url(dbName));
+        TestDatabaseConfig.applyCredentials(configuration);
     configuration.setProperty("hibernate.hbm2ddl.auto", "create");
     configuration.setProperty("hibernate.current_session_context_class", "managed");
     configuration.addAnnotatedClass(TestEntity.class);

@@ -8,6 +8,7 @@ import io.appform.dropwizard.sharding.dao.LookupDao;
 import io.appform.dropwizard.sharding.dao.testdata.entities.TestEntity;
 import io.appform.dropwizard.sharding.sharding.InMemoryLocalShardBlacklistingStore;
 import io.appform.dropwizard.sharding.sharding.ShardBlacklistingStore;
+import io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig;
 import io.dropwizard.Configuration;
 import io.dropwizard.db.DataSourceFactory;
 import io.dropwizard.jersey.DropwizardResourceConfig;
@@ -23,6 +24,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.function.Function;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -91,7 +93,7 @@ class BundleMvccSnapshotTest {
         when(bootstrap.getHealthCheckRegistry()).thenReturn(mock(HealthCheckRegistry.class));
         when(bootstrap.getObjectMapper()).thenReturn(mock(ObjectMapper.class));
 
-        String dbUrl = io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.url("mvcc_" + System.nanoTime());
+        String dbUrl = TestDatabaseConfig.url("mvcc_" + System.nanoTime());
 
         // writeBundle: creates schema; owns all inserts and updates
         val writeBundle = initBundle(new TestConfig(ShardedHibernateFactory.builder()
@@ -179,7 +181,7 @@ class BundleMvccSnapshotTest {
 
         // 2. Optional-style read whose SELECT runs inside a real transaction and then throws in the
         //    post-fetch handler -> TransactionExecutor.onError(). The fix rolls the txn back here.
-        final java.util.function.Function<TestEntity, TestEntity> throwingHandler = entity -> {
+        final Function<TestEntity, TestEntity> throwingHandler = entity -> {
             throw new IllegalStateException("boom after select");
         };
         assertThrows(IllegalStateException.class, () ->
@@ -226,23 +228,23 @@ class BundleMvccSnapshotTest {
 
     private DataSourceFactory buildWriteDataSourceFactory(String dbUrl) {
         val ds = new DataSourceFactory();
-        ds.setDriverClass(io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.driverClass());
+        ds.setDriverClass(TestDatabaseConfig.driverClass());
         ds.setUrl(dbUrl);
         ds.setValidationQuery("select 1");
-        io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.applyCredentials(ds);
-        io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.applyPoolLimits(ds);
+        TestDatabaseConfig.applyCredentials(ds);
+        TestDatabaseConfig.applyPoolLimits(ds);
         ds.setProperties(new HashMap<>(Map.of(
-                "hibernate.dialect", io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.dialect(),
+                "hibernate.dialect", TestDatabaseConfig.dialect(),
                 "hibernate.hbm2ddl.auto", "create")));
         return ds;
     }
 
     private DataSourceFactory buildReadDataSourceFactory(String dbUrl) {
         val ds = new DataSourceFactory();
-        ds.setDriverClass(io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.driverClass());
+        ds.setDriverClass(TestDatabaseConfig.driverClass());
         ds.setUrl(dbUrl);
         ds.setValidationQuery("select 1");
-        io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.applyCredentials(ds);
+        TestDatabaseConfig.applyCredentials(ds);
         // Pool configured exactly as production: autoCommit=false so reads open implicit
         // transactions, and pool_size=1 so the same physical connection is always reused
         // (close() returns it to the pool without resetting transaction state).
@@ -252,7 +254,7 @@ class BundleMvccSnapshotTest {
         ds.setInitialSize(1);
         ds.setDefaultTransactionIsolation(DataSourceFactory.TransactionIsolation.REPEATABLE_READ);
         ds.setProperties(new HashMap<>(Map.of(
-                "hibernate.dialect", io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.dialect(),
+                "hibernate.dialect", TestDatabaseConfig.dialect(),
                 "hibernate.hbm2ddl.auto", "none"))); // schema already created by writeBundle
         return ds;
     }

@@ -9,7 +9,7 @@ import io.appform.dropwizard.sharding.dao.listeners.LoggingListener;
 import io.appform.dropwizard.sharding.observers.internal.ListenerTriggeringObserver;
 import io.appform.dropwizard.sharding.query.QuerySpec;
 import io.appform.dropwizard.sharding.sharding.BalancedShardManager;
-import io.appform.dropwizard.sharding.sharding.ShardManager;
+import io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -47,11 +47,11 @@ public class RelationalReadOnlyLockedContextTest {
     private SessionFactory buildSessionFactory(String dbName) {
         Configuration configuration = new Configuration();
         configuration.setProperty("hibernate.dialect",
-                io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.dialect());
+                TestDatabaseConfig.dialect());
         configuration.setProperty("hibernate.connection.driver_class",
-                io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.driverClass());
-        configuration.setProperty("hibernate.connection.url", io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.url(dbName));
-        io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.applyCredentials(configuration);
+                TestDatabaseConfig.driverClass());
+        configuration.setProperty("hibernate.connection.url", TestDatabaseConfig.url(dbName));
+        TestDatabaseConfig.applyCredentials(configuration);
         configuration.setProperty("hibernate.hbm2ddl.auto", "create");
         configuration.setProperty("hibernate.current_session_context_class", "managed");
         configuration.setProperty("hibernate.show_sql", "true");
@@ -71,9 +71,9 @@ public class RelationalReadOnlyLockedContextTest {
         for (int i = 0; i < 2; i++) {
             sessionFactories.add(buildSessionFactory(String.format("db_%d", i)));
         }
-        final ShardManager shardManager = new BalancedShardManager(sessionFactories.size());
-        final ShardingBundleOptions shardingOptions = new ShardingBundleOptions();
-        final ShardInfoProvider shardInfoProvider = new ShardInfoProvider("default");
+        final var shardManager = new BalancedShardManager(sessionFactories.size());
+        final var shardingOptions = new ShardingBundleOptions();
+        final var shardInfoProvider = new ShardInfoProvider("default");
         val observer = new TimerObserver(new ListenerTriggeringObserver().addListener(new LoggingListener()));
 
         companyRelationalDao = new RelationalDao<>(DBShardingBundleBase.DEFAULT_NAMESPACE,

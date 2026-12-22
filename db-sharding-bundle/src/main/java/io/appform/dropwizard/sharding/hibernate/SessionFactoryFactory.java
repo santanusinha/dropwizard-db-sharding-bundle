@@ -83,7 +83,7 @@ public abstract class SessionFactoryFactory<T> implements DatabaseConfiguration<
 
     private ConnectionProvider buildConnectionProvider(final DataSource dataSource,
                                                        final Map<String, String> properties) {
-        final DataSourceConnectionProvider connectionProvider = new DataSourceConnectionProvider();
+        final var connectionProvider = new DataSourceConnectionProvider();
         connectionProvider.setDataSource(dataSource);
         Map<String, Object> newProperties = properties.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
         connectionProvider.configure(newProperties);
@@ -103,12 +103,7 @@ public abstract class SessionFactoryFactory<T> implements DatabaseConfiguration<
         configuration.setProperty(AvailableSettings.GENERATE_STATISTICS, "true");
         configuration.setProperty(AvailableSettings.ORDER_UPDATES, "true");
         configuration.setProperty(AvailableSettings.ORDER_INSERTS, "true");
-        // Criteria query plans are NOT cached by Hibernate by default (7.2 introduced this
-        // switch, disabled by default). The DAO QuerySpec path builds and interprets a
-        // CriteriaQuery on every call; caching the interpretation makes it ~2.4x faster
-        // (see CriteriaPlanCacheBenchmark). The cache is a bounded BoundedConcurrentHashMap
-        // (hibernate.query.plan_cache_max_size, default 2048) — no unbounded memory growth.
-        // Applied before user properties so an explicit user setting still overrides it.
+        // Cache Criteria query plan interpretation (~2.4x faster DAO path); applied before user properties so user settings win.
         configuration.setProperty(QuerySettings.CRITERIA_PLAN_CACHE_ENABLED, "true");
         for (Map.Entry<String, String> property : properties.entrySet()) {
             configuration.setProperty(property.getKey(), property.getValue());

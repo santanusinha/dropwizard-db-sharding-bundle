@@ -1,6 +1,12 @@
 package io.appform.dropwizard.sharding.testsupport;
 
+import io.dropwizard.db.DataSourceFactory;
 import lombok.experimental.UtilityClass;
+import org.hibernate.cfg.Configuration;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Properties;
 
 /**
  * Resolves the test database connection from system properties so the same suite can run
@@ -27,9 +33,9 @@ public class TestDatabaseConfig {
      * benchmark runs toggle settings such as
      * {@code hibernate.criteria.plan_cache_enabled} without code changes.
      */
-    public java.util.Map<String, String> hibernateProperties() {
+    public Map<String, String> hibernateProperties() {
         final var raw = System.getProperty("test.hibernate.properties", "");
-        final var properties = new java.util.HashMap<String, String>();
+        final var properties = new HashMap<String, String>();
         for (final var pair : raw.split(",")) {
             final var trimmed = pair.trim();
             if (!trimmed.isEmpty()) {
@@ -51,7 +57,7 @@ public class TestDatabaseConfig {
     }
 
     public String url(String dbName) {
-        final String url = System.getProperty("test.db.url", "jdbc:h2:mem:" + dbName);
+        final var url = System.getProperty("test.db.url", "jdbc:h2:mem:" + dbName);
         return url.replace("{db}", dbName);
     }
 
@@ -64,12 +70,12 @@ public class TestDatabaseConfig {
     }
 
     /**
-     * Applies small connection-pool sizes to a Dropwizard {@link io.dropwizard.db.DataSourceFactory}
+     * Applies small connection-pool sizes to a Dropwizard {@link DataSourceFactory}
      * for non-H2 test databases. Tests that build hundreds of shard session factories
      * (e.g. 1024 in ShardOrderValidationTest) would otherwise exhaust the database
      * server's connection/thread limits with default pool sizes.
      */
-    public void applyPoolLimits(final io.dropwizard.db.DataSourceFactory dataSourceFactory) {
+    public void applyPoolLimits(final DataSourceFactory dataSourceFactory) {
         if (!isH2()) {
             dataSourceFactory.setMinSize(1);
             dataSourceFactory.setInitialSize(1);
@@ -78,10 +84,10 @@ public class TestDatabaseConfig {
     }
 
     /**
-     * Applies credentials to a Dropwizard {@link io.dropwizard.db.DataSourceFactory} when
+     * Applies credentials to a Dropwizard {@link DataSourceFactory} when
      * non-default test database credentials are configured (ignored for H2).
      */
-    public void applyCredentials(final io.dropwizard.db.DataSourceFactory dataSourceFactory) {
+    public void applyCredentials(final DataSourceFactory dataSourceFactory) {
         final var configuredUser = user();
         if (null != configuredUser) {
             dataSourceFactory.setUser(configuredUser);
@@ -94,7 +100,7 @@ public class TestDatabaseConfig {
      * Puts credential Hibernate connection properties on the given configuration when
      * non-default test database credentials are configured (ignored for H2).
      */
-    public void applyCredentials(final org.hibernate.cfg.Configuration configuration) {
+    public void applyCredentials(final Configuration configuration) {
         final var configuredUser = user();
         if (null != configuredUser) {
             configuration.setProperty("hibernate.connection.username", configuredUser);
@@ -103,9 +109,9 @@ public class TestDatabaseConfig {
         configuration.setProperties(merge(hibernateProperties(), configuration));
     }
 
-    private static java.util.Properties merge(final java.util.Map<String, String> overrides,
-                                              final org.hibernate.cfg.Configuration configuration) {
-        final var merged = new java.util.Properties();
+    private static Properties merge(final Map<String, String> overrides,
+                                    final Configuration configuration) {
+        final var merged = new Properties();
         configuration.getProperties().forEach((k, v) -> merged.put(k, v));
         overrides.forEach((k, v) -> merged.put(k, v));
         return merged;

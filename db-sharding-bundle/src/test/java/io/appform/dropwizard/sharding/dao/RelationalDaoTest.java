@@ -22,12 +22,12 @@ import com.google.common.collect.Lists;
 import io.appform.dropwizard.sharding.DBShardingBundleBase;
 import io.appform.dropwizard.sharding.ShardInfoProvider;
 import io.appform.dropwizard.sharding.config.ShardingBundleOptions;
+import io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig;
 import io.appform.dropwizard.sharding.dao.interceptors.DaoClassLocalObserver;
 import io.appform.dropwizard.sharding.dao.interceptors.EntityClassThreadLocalObserver;
 import io.appform.dropwizard.sharding.dao.interceptors.InterceptorTestUtil;
 import io.appform.dropwizard.sharding.dao.testdata.entities.RelationalEntity;
 import io.appform.dropwizard.sharding.dao.testdata.entities.RelationalEntityWithAIKey;
-import io.appform.dropwizard.sharding.observers.TransactionObserver;
 import io.appform.dropwizard.sharding.observers.internal.TerminalTransactionObserver;
 import io.appform.dropwizard.sharding.query.QueryUtils;
 import io.appform.dropwizard.sharding.query.QuerySpec;
@@ -70,11 +70,11 @@ public class RelationalDaoTest {
     private SessionFactory buildSessionFactory(String dbName) {
         Configuration configuration = new Configuration();
         configuration.setProperty("hibernate.dialect",
-                                  io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.dialect());
+                                  TestDatabaseConfig.dialect());
         configuration.setProperty("hibernate.connection.driver_class",
-                                  io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.driverClass());
-        configuration.setProperty("hibernate.connection.url", io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.url(dbName));
-        io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.applyCredentials(configuration);
+                                  TestDatabaseConfig.driverClass());
+        configuration.setProperty("hibernate.connection.url", TestDatabaseConfig.url(dbName));
+        TestDatabaseConfig.applyCredentials(configuration);
         configuration.setProperty("hibernate.hbm2ddl.auto", "create");
         configuration.setProperty("hibernate.current_session_context_class", "managed");
         configuration.addAnnotatedClass(RelationalEntity.class);
@@ -93,9 +93,9 @@ public class RelationalDaoTest {
             sessionFactories.add(buildSessionFactory(String.format("db_%d", i)));
         }
         this.shardManager = new BalancedShardManager(sessionFactories.size());
-        final ShardingBundleOptions shardingOptions = new ShardingBundleOptions();
-        final ShardInfoProvider shardInfoProvider = new ShardInfoProvider("default");
-        final TransactionObserver observer = new EntityClassThreadLocalObserver(new DaoClassLocalObserver(new TerminalTransactionObserver()));
+        final var shardingOptions = new ShardingBundleOptions();
+        final var shardInfoProvider = new ShardInfoProvider("default");
+        final var observer = new EntityClassThreadLocalObserver(new DaoClassLocalObserver(new TerminalTransactionObserver()));
         relationalDao = new RelationalDao<>(DBShardingBundleBase.DEFAULT_NAMESPACE,
                 new MultiTenantRelationalDao<>(Map.of(DBShardingBundleBase.DEFAULT_NAMESPACE, sessionFactories),
                         RelationalEntity.class, Map.of(DBShardingBundleBase.DEFAULT_NAMESPACE, shardManager),

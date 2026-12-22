@@ -1,7 +1,6 @@
 package io.appform.dropwizard.sharding.bench;
 
 import com.codahale.metrics.MetricRegistry;
-import com.google.common.collect.Lists;
 import io.appform.dropwizard.sharding.DBShardingBundleBase;
 import io.appform.dropwizard.sharding.config.ShardingBundleOptions;
 import io.appform.dropwizard.sharding.dao.MultiTenantRelationalDao;
@@ -9,7 +8,6 @@ import io.appform.dropwizard.sharding.dao.RelationalDao;
 import io.appform.dropwizard.sharding.dao.interceptors.DaoClassLocalObserver;
 import io.appform.dropwizard.sharding.dao.interceptors.EntityClassThreadLocalObserver;
 import io.appform.dropwizard.sharding.dao.testdata.entities.RelationalEntity;
-import io.appform.dropwizard.sharding.observers.TransactionObserver;
 import io.appform.dropwizard.sharding.observers.internal.TerminalTransactionObserver;
 import io.appform.dropwizard.sharding.query.QuerySpec;
 import io.appform.dropwizard.sharding.ShardInfoProvider;
@@ -19,13 +17,13 @@ import org.hibernate.SessionFactory;
 import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
 import org.hibernate.cfg.Configuration;
 import org.hibernate.engine.jdbc.connections.internal.DataSourceConnectionProvider;
-import org.hibernate.service.ServiceRegistry;
+import org.hibernate.engine.jdbc.connections.spi.ConnectionProvider;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -49,7 +47,7 @@ public final class CriteriaPlanCacheConcurrencyStress {
     private static final int POOL_MAX = 100;
 
     public static void main(String[] args) throws Exception {
-        final List<SessionFactory> sessionFactories = Lists.newArrayList();
+        final var sessionFactories = new ArrayList<SessionFactory>();
         for (int i = 0; i < SHARDS; i++) {
             sessionFactories.add(buildSessionFactory("stress_" + System.nanoTime() + "_" + i));
         }
@@ -59,12 +57,12 @@ public final class CriteriaPlanCacheConcurrencyStress {
                 dao.save("k" + i, RelationalEntity.builder()
                         .key("k" + i).keyTwo("kt" + (i % 4)).value("v" + i).build());
             }
-            final ExecutorService pool = Executors.newFixedThreadPool(THREADS);
-            final CountDownLatch start = new CountDownLatch(1);
-            final AtomicInteger failures = new AtomicInteger();
-            final AtomicInteger totalRows = new AtomicInteger();
+            final var pool = Executors.newFixedThreadPool(THREADS);
+            final var start = new CountDownLatch(1);
+            final var failures = new AtomicInteger();
+            final var totalRows = new AtomicInteger();
             for (int t = 0; t < THREADS; t++) {
-                final int threadId = t;
+                final var threadId = t;
                 pool.submit(() -> {
                     try {
                         start.await();
@@ -73,7 +71,7 @@ public final class CriteriaPlanCacheConcurrencyStress {
                             if (threadId % 10 < 7) {
                                 rows = dao.select("k" + op, hotSpec(), 0, 10);
                             } else {
-                                final int n = threadId;
+                                final var n = threadId;
                                 rows = dao.select("k" + op, (r, q, cb) -> q.where(cb.or(
                                         cb.equal(r.get("keyTwo"), "kt" + (n % 4)),
                                         cb.equal(r.get("key"), "kz" + n))), 0, 10);
@@ -94,7 +92,7 @@ public final class CriteriaPlanCacheConcurrencyStress {
                 pool.shutdownNow();
                 return;
             }
-            final long wallMs = (System.nanoTime() - wallStart) / 1_000_000;
+            final var wallMs = (System.nanoTime() - wallStart) / 1_000_000;
             System.out.printf("done: %d threads x %d ops = %d executions, %d rows, failures=%d, wall=%d ms%n",
                     THREADS, OPS_PER_THREAD, THREADS * OPS_PER_THREAD, totalRows.get(), failures.get(), wallMs);
             System.out.println(failures.get() == 0 ? "RESULT: PASS (no errors, no stall)" : "RESULT: FAIL");
@@ -111,7 +109,7 @@ public final class CriteriaPlanCacheConcurrencyStress {
         final var shardManager = new BalancedShardManager(sessionFactories.size());
         final var shardingOptions = new ShardingBundleOptions();
         final var shardInfoProvider = new ShardInfoProvider(DBShardingBundleBase.DEFAULT_NAMESPACE);
-        final TransactionObserver observer =
+        final var observer =
                 new EntityClassThreadLocalObserver(new DaoClassLocalObserver(new TerminalTransactionObserver()));
         return new RelationalDao<>(DBShardingBundleBase.DEFAULT_NAMESPACE,
                 new MultiTenantRelationalDao<>(
@@ -124,7 +122,7 @@ public final class CriteriaPlanCacheConcurrencyStress {
     }
 
     private static SessionFactory buildSessionFactory(final String dbName) {
-        final DataSourceFactory dataSourceFactory = new DataSourceFactory();
+        final var dataSourceFactory = new DataSourceFactory();
         dataSourceFactory.setDriverClass("org.h2.Driver");
         dataSourceFactory.setUrl("jdbc:h2:mem:" + dbName + ";DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=10000");
         dataSourceFactory.setUser("sa");
@@ -134,22 +132,22 @@ public final class CriteriaPlanCacheConcurrencyStress {
         dataSourceFactory.setInitialSize(4);
         dataSourceFactory.setMaxSize(POOL_MAX);
 
-        final Map<String, String> properties = new HashMap<>();
+        final var properties = new HashMap<String, String>();
         properties.put("hibernate.dialect", "org.hibernate.dialect.H2Dialect");
         properties.put("hibernate.hbm2ddl.auto", "create-drop");
         properties.put("hibernate.criteria.plan_cache_enabled", "true");
 
-        final Configuration configuration = new Configuration();
+        final var configuration = new Configuration();
         configuration.setProperty("hibernate.current_session_context_class", "managed");
         properties.forEach(configuration::setProperty);
         configuration.addAnnotatedClass(RelationalEntity.class);
 
         final var dataSource = dataSourceFactory.build(new MetricRegistry(), "stress");
-        final DataSourceConnectionProvider provider = new DataSourceConnectionProvider();
+        final var provider = new DataSourceConnectionProvider();
         provider.setDataSource(dataSource);
         provider.configure(new HashMap<>(properties));
-        final ServiceRegistry serviceRegistry = new StandardServiceRegistryBuilder()
-                .addService(org.hibernate.engine.jdbc.connections.spi.ConnectionProvider.class, provider)
+        final var serviceRegistry = new StandardServiceRegistryBuilder()
+                .addService(ConnectionProvider.class, provider)
                 .applySettings(configuration.getProperties())
                 .build();
         return configuration.buildSessionFactory(serviceRegistry);

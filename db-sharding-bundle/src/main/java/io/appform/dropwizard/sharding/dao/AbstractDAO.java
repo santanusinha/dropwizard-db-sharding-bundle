@@ -187,7 +187,7 @@ public class AbstractDAO<E> {
      */
     protected E persist(E entity) throws HibernateException {
         requireNonNull(entity);
-        final Session session = currentSession();
+        final var session = currentSession();
         if (session.contains(entity)) {
             return entity;
         }

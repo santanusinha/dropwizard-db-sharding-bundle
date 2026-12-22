@@ -18,6 +18,7 @@
 package io.appform.dropwizard.sharding;
 
 import com.google.common.collect.ImmutableList;
+import io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig;
 import com.google.common.collect.Maps;
 import io.appform.dropwizard.sharding.config.ShardedHibernateFactory;
 import io.appform.dropwizard.sharding.dao.testdata.entities.Order;
@@ -30,16 +31,16 @@ public class SingleShardDBShardingBundleTest extends DBShardingBundleTestBase {
 
     private DataSourceFactory createSingleConfig() {
         Map<String, String> properties = Maps.newHashMap();
-        properties.put("hibernate.dialect", io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.dialect());
+        properties.put("hibernate.dialect", TestDatabaseConfig.dialect());
         properties.put("hibernate.hbm2ddl.auto", "create");
-        properties.putAll(io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.hibernateProperties());
+        properties.putAll(TestDatabaseConfig.hibernateProperties());
 
-        DataSourceFactory shard = new DataSourceFactory();
-        shard.setDriverClass(io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.driverClass());
-        shard.setUrl(io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.url("single"));
+        final var shard = new DataSourceFactory();
+        shard.setDriverClass(TestDatabaseConfig.driverClass());
+        shard.setUrl(TestDatabaseConfig.url("single"));
         shard.setValidationQuery("select 1");
-        io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.applyCredentials(shard);
-        io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.applyPoolLimits(shard);
+        TestDatabaseConfig.applyCredentials(shard);
+        TestDatabaseConfig.applyPoolLimits(shard);
         shard.setProperties(properties);
 
         return shard;

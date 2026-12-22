@@ -11,7 +11,7 @@ import io.appform.dropwizard.sharding.observers.internal.TerminalTransactionObse
 import io.appform.dropwizard.sharding.query.QuerySpec;
 import io.appform.dropwizard.sharding.query.QueryUtils;
 import io.appform.dropwizard.sharding.sharding.BalancedShardManager;
-import io.appform.dropwizard.sharding.sharding.ShardManager;
+import io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig;
 import jakarta.persistence.criteria.Order;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
@@ -45,9 +45,9 @@ public class ParentChildTest {
             SessionFactory sessionFactory = buildSessionFactory(String.format("db_%d", i));
             sessionFactories.add(sessionFactory);
         }
-        final ShardManager shardManager = new BalancedShardManager(sessionFactories.size());
-        final ShardingBundleOptions shardingOptions = ShardingBundleOptions.builder().build();
-        final ShardInfoProvider shardInfoProvider = new ShardInfoProvider("default");
+        final var shardManager = new BalancedShardManager(sessionFactories.size());
+        final var shardingOptions = ShardingBundleOptions.builder().build();
+        final var shardInfoProvider = new ShardInfoProvider("default");
 
         parentClassRelationalDao = new RelationalDao<>(DBShardingBundleBase.DEFAULT_NAMESPACE,
                 new MultiTenantRelationalDao<>(Map.of(DBShardingBundleBase.DEFAULT_NAMESPACE, sessionFactories),
@@ -190,10 +190,10 @@ public class ParentChildTest {
 
         private SessionFactory buildSessionFactory (String dbName){
             Configuration configuration = new Configuration();
-            configuration.setProperty("hibernate.dialect", io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.dialect());
-            configuration.setProperty("hibernate.connection.driver_class", io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.driverClass());
-            configuration.setProperty("hibernate.connection.url", io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.url(dbName));
-            io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.applyCredentials(configuration);
+            configuration.setProperty("hibernate.dialect", TestDatabaseConfig.dialect());
+            configuration.setProperty("hibernate.connection.driver_class", TestDatabaseConfig.driverClass());
+            configuration.setProperty("hibernate.connection.url", TestDatabaseConfig.url(dbName));
+            TestDatabaseConfig.applyCredentials(configuration);
             configuration.setProperty("hibernate.hbm2ddl.auto", "create");
             configuration.setProperty("hibernate.current_session_context_class", "managed");
             configuration.setProperty("hibernate.show_sql", "true");

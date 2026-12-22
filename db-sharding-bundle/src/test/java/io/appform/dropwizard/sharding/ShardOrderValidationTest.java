@@ -1,6 +1,7 @@
 package io.appform.dropwizard.sharding;
 
 import io.appform.dropwizard.sharding.config.MultiTenantShardedHibernateFactory;
+import io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.junit.jupiter.api.Test;
@@ -30,7 +31,7 @@ public class ShardOrderValidationTest extends  MultiTenantDBShardingBundleTestBa
         // (MySQL/MariaDB) 1024 shards cannot finish inside the bundle's 180s tenant
         // startup timeout and large parallel DDL runs risk metadata-lock pileups;
         // 16 shards still validate ordering preservation (same count other tests use).
-        final int shardCount = io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig.isH2() ? 1024 : 16;
+        final var shardCount = TestDatabaseConfig.isH2() ? 1024 : 16;
         final var shards = IntStream.range(0, shardCount)
                 .mapToObj(i -> createConfig("tenant1_" + i))
                 .collect(Collectors.toList());
