@@ -27,10 +27,6 @@ public class ShardOrderValidationTest extends  MultiTenantDBShardingBundleTestBa
 
     @Test
     public void testShardOrderingIsPreserved() throws Exception {
-        // Each shard runs hbm2ddl DDL against a real database. On external databases
-        // (MySQL/MariaDB) 1024 shards cannot finish inside the bundle's 180s tenant
-        // startup timeout and large parallel DDL runs risk metadata-lock pileups;
-        // 16 shards still validate ordering preservation (same count other tests use).
         final var shardCount = TestDatabaseConfig.isH2() ? 1024 : 16;
         final var shards = IntStream.range(0, shardCount)
                 .mapToObj(i -> createConfig("tenant1_" + i))

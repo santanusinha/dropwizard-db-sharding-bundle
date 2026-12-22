@@ -95,7 +95,7 @@ public final class DaoPathBenchmark {
 
     private static void benchmark(final String label, final DaoOp op) throws Exception {
         for (int i = 0; i < 50; i++) {
-            op.run(i); // re-warm
+            op.run(i);
         }
         final var start = System.nanoTime();
         for (int i = 0; i < ITERATIONS; i++) {

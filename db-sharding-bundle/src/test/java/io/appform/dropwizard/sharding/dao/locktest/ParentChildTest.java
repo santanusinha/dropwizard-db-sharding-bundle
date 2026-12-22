@@ -97,9 +97,6 @@ public class ParentChildTest {
     void testQueryingByChildColumn() {
         List<String> childColumnValues = List.of(CHILD_A_COLUMN_VALUE);
 
-        // Hibernate 7 removed implicit subtype treat() in the Criteria API: a subtype
-        // attribute on a supertype path now fails. The spec-compliant form uses an
-        // explicit treat(), asserted below.
         for (String childValue : childColumnValues) {
             QuerySpec<ParentClass, ParentClass> wrondQuerySpec = (queryRoot, query, criteriaBuilder) -> {
                 query.where(QueryUtils.equalityFilter(criteriaBuilder, queryRoot, "childAColumn", childValue));
@@ -108,7 +105,6 @@ public class ParentChildTest {
                     () -> parentClassRelationalDao.select(PARENT_KEY, wrondQuerySpec, 0, Integer.MAX_VALUE));
         }
 
-        // FIX FOR ABOVE ISSUE
         Assertions.assertDoesNotThrow(() -> {
             QuerySpec<ParentClass, ParentClass> querySpec = (queryRoot, query, criteriaBuilder) -> {
                 Root<ChildAClass> childAClassRoot = criteriaBuilder.treat(queryRoot, ChildAClass.class);

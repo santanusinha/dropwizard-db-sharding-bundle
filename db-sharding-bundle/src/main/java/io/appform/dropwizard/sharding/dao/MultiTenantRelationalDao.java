@@ -175,8 +175,6 @@ public class MultiTenantRelationalDao<T> implements ShardedDao<T> {
         void update(T oldEntity, T entity) {
             final var session = currentSession();
             if (!session.contains(entity)) {
-                // Keep oldEntity in the L1 cache so merge() copies fields onto it in memory
-                // without issuing an extra SELECT (evicting first forced a reload).
                 session.merge(entity);
             }
         }

@@ -139,8 +139,6 @@ class TransactionHandlerTest {
 
     @Test
     void testRollbackOnErrorWhenMarkedRollback() {
-        // Hibernate 7 marks the transaction MARKED_ROLLBACK on PersistenceException / ConstraintViolationException;
-        // onError() must still invoke rollback() so the pooled JDBC connection does not leak open locks.
         final var transaction = mock(Transaction.class);
         when(session.getTransaction()).thenReturn(transaction);
         when(transaction.getStatus()).thenReturn(TransactionStatus.MARKED_ROLLBACK);

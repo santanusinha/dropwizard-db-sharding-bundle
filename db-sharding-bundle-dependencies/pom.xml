@@ -33,9 +33,6 @@
                 <artifactId>hibernate-envers</artifactId>
                 <version>${hibernate.version}</version>
             </dependency>
-            <!-- NOTE: hibernate-validator stays at 6.2.5 (javax validation) to match
-                 Dropwizard 2.1's javax.validation stack. Hibernate 7 does not require it:
-                 ValidationMode.AUTO simply finds no jakarta provider and skips bean validation. -->
             <dependency>
                 <groupId>org.hibernate.validator</groupId>
                 <artifactId>hibernate-validator</artifactId>

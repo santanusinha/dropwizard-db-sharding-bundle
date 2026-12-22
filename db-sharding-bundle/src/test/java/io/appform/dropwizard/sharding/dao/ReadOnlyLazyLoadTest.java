@@ -130,10 +130,7 @@ class ReadOnlyLazyLoadTest {
                     .key("p1")
                     .getter(k -> session.find(LazyParent.class, k))
                     .operations(List.of(
-                            // 1. Traversing a LAZY collection must work (no LazyInitializationException).
                             parent -> lazyCount.set(parent.getChildren().size()),
-                            // 2. Replacing the mapped collection (readAugmentParent contract) must not
-                            //    fail on commit with "Immutable collection dereferenced by owner".
                             parent -> parent.setChildren(List.of(new LazyChild("augmented")))
                     ))
                     .build();

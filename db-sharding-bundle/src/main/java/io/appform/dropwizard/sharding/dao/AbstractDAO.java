@@ -190,11 +190,9 @@ public class AbstractDAO<E> {
         if (session.contains(requireNonNull(entity))) {
             return entity;
         }
-        // Null assumption checks the DB for assigned IDs, matching Hibernate 6 saveOrUpdate.
         if (ForeignKeys.isTransient(null, entity, null, session)) {
             session.persist(entity);
         } else {
-            // Replicate reattaches this instance in place (preserving caller reference semantics).
             session.replicate(entity, ReplicationMode.OVERWRITE);
         }
         return entity;

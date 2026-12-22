@@ -103,7 +103,6 @@ public abstract class SessionFactoryFactory<T> implements DatabaseConfiguration<
         configuration.setProperty(AvailableSettings.GENERATE_STATISTICS, "true");
         configuration.setProperty(AvailableSettings.ORDER_UPDATES, "true");
         configuration.setProperty(AvailableSettings.ORDER_INSERTS, "true");
-        // Cache Criteria query plan interpretation (~2.4x faster DAO path); applied before user properties so user settings win.
         configuration.setProperty(QuerySettings.CRITERIA_PLAN_CACHE_ENABLED, "true");
         for (Map.Entry<String, String> property : properties.entrySet()) {
             configuration.setProperty(property.getKey(), property.getValue());
