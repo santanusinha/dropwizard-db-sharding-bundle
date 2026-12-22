@@ -14,7 +14,9 @@ import static org.mockito.Mockito.when;
 
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
 import org.hibernate.context.internal.ManagedSessionContext;
+import org.hibernate.resource.transaction.spi.TransactionStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
@@ -132,6 +134,22 @@ class TransactionHandlerTest {
 
         assertThrows(RuntimeException.class, transactionHandler::onError);
         verify(transaction, times(1)).rollback(); // Ensure rollback is called
+        verify(session, times(1)).close();
+    }
+
+    @Test
+    void testRollbackOnErrorWhenMarkedRollback() {
+        // Hibernate 7 marks the transaction MARKED_ROLLBACK on PersistenceException / ConstraintViolationException;
+        // onError() must still invoke rollback() so the pooled JDBC connection does not leak open locks.
+        final var transaction = mock(Transaction.class);
+        when(session.getTransaction()).thenReturn(transaction);
+        when(transaction.getStatus()).thenReturn(TransactionStatus.MARKED_ROLLBACK);
+
+        final var transactionHandler = new TransactionHandler(sessionFactory, false);
+        transactionHandler.beforeStart();
+        transactionHandler.onError();
+
+        verify(transaction, times(1)).rollback();
         verify(session, times(1)).close();
     }
 
