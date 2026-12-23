@@ -2,6 +2,7 @@ package io.appform.dropwizard.sharding.dao.operations;
 
 import lombok.Builder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NonNull;
 import org.hibernate.Session;
 
@@ -16,6 +17,7 @@ import java.util.function.UnaryOperator;
  * @param <R> Return type of the operation after performing any afterSave method.
  */
 @Data
+@EqualsAndHashCode(callSuper = true)
 @Builder
 public class Save<T, R> extends OpContext<R> {
 

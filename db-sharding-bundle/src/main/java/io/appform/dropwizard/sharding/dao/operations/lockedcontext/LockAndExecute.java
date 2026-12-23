@@ -7,6 +7,7 @@ import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import lombok.Builder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NonNull;
 import org.hibernate.Session;
 
@@ -24,6 +25,7 @@ import java.util.function.Supplier;
  * @param <T> Entity type on which operations are to be executed.
  */
 @Data
+@EqualsAndHashCode(callSuper = true)
 public class LockAndExecute<T> extends OpContext<T> {
 
     private final Queue<Consumer<T>> operations = new ConcurrentLinkedQueue<>();

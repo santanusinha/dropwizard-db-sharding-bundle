@@ -2,6 +2,7 @@ package io.appform.dropwizard.sharding.dao.operations;
 
 import lombok.Builder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NonNull;
 import org.hibernate.ScrollableResults;
 import org.hibernate.Session;
@@ -19,6 +20,7 @@ import java.util.function.UnaryOperator;
  * @param <T> Type of entity being updated.
  */
 @Data
+@EqualsAndHashCode(callSuper = true)
 @Builder
 public class UpdateWithScroll<T> extends OpContext<Boolean> {
 

@@ -2,6 +2,7 @@ package io.appform.dropwizard.sharding.dao.operations;
 
 import lombok.Builder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NonNull;
 import org.hibernate.Session;
 
@@ -17,6 +18,7 @@ import java.util.function.Function;
  * @param <T> return type of the entity to be updated.
  */
 @Data
+@EqualsAndHashCode(callSuper = true)
 @Builder
 public class SelectAndUpdate<T> extends OpContext<Boolean> {
 

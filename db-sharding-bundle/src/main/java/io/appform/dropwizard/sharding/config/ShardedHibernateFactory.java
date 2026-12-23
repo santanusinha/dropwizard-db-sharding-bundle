@@ -17,7 +17,6 @@
 
 package io.appform.dropwizard.sharding.config;
 
-import com.google.common.collect.Lists;
 import io.dropwizard.db.DataSourceFactory;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

@@ -3,6 +3,7 @@ package io.appform.dropwizard.sharding.dao.operations;
 import io.appform.dropwizard.sharding.query.QuerySpec;
 import lombok.Builder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NonNull;
 import org.hibernate.Session;
 
@@ -12,6 +13,7 @@ import java.util.function.Function;
  * Returns count of records matching given query spec for a shard.
  */
 @Data
+@EqualsAndHashCode(callSuper = true)
 @Builder
 public class Count extends OpContext<Long> {
 

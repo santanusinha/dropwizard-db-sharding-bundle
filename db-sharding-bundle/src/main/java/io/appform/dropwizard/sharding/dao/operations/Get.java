@@ -3,6 +3,7 @@ package io.appform.dropwizard.sharding.dao.operations;
 import io.appform.dropwizard.sharding.query.QuerySpec;
 import lombok.Builder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NonNull;
 import org.hibernate.Session;
 
@@ -15,6 +16,7 @@ import java.util.function.Function;
  * @param <R> Type of response after applying afterGet function.
  */
 @Data
+@EqualsAndHashCode(callSuper = true)
 @Builder
 public class Get<T, G,  R> extends OpContext<R> {
 
