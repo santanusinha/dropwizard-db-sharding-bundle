@@ -5,6 +5,7 @@ import io.appform.dropwizard.sharding.dao.operations.OpType;
 import io.appform.dropwizard.sharding.query.QuerySpec;
 import lombok.Builder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NonNull;
 import org.hibernate.Session;
 
@@ -13,6 +14,7 @@ import java.util.function.Function;
 import java.util.function.UnaryOperator;
 
 @Data
+@EqualsAndHashCode(callSuper = true)
 @Builder
 public class GetByLookupKey<T, R> extends OpContext<R> {
 

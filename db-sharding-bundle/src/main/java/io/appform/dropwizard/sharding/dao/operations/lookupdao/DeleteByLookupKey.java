@@ -4,6 +4,7 @@ import io.appform.dropwizard.sharding.dao.operations.OpContext;
 import io.appform.dropwizard.sharding.dao.operations.OpType;
 import lombok.Builder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NonNull;
 import org.hibernate.Session;
 
@@ -13,6 +14,7 @@ import java.util.function.Function;
  * Delete an entity by lookup Key.
  */
 @Data
+@EqualsAndHashCode(callSuper = true)
 @Builder
 public class DeleteByLookupKey extends OpContext<Boolean> {
 

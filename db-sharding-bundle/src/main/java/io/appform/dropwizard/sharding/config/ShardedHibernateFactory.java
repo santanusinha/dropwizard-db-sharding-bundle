@@ -17,7 +17,6 @@
 
 package io.appform.dropwizard.sharding.config;
 
-import com.google.common.collect.Lists;
 import io.dropwizard.db.DataSourceFactory;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -28,6 +27,9 @@ import org.hibernate.validator.constraints.NotEmpty;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
+
+import com.google.common.collect.Lists;
+
 import java.util.List;
 
 /**

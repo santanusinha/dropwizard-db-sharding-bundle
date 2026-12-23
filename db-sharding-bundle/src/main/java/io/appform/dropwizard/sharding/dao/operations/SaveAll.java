@@ -2,6 +2,7 @@ package io.appform.dropwizard.sharding.dao.operations;
 
 import lombok.Builder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NonNull;
 import org.hibernate.Session;
 
@@ -14,6 +15,7 @@ import java.util.function.Function;
  * @param <T> Type of entity to be persisted.
  */
 @Data
+@EqualsAndHashCode(callSuper = true)
 @Builder
 public class SaveAll<T> extends OpContext<Boolean> {
 
