@@ -148,7 +148,7 @@ public class TransactionHandler {
     private void configureSession() {
         session.setDefaultReadOnly(readOnly);
         session.setCacheMode(CacheMode.NORMAL);
-        session.setHibernateFlushMode(FlushMode.AUTO);
+        session.setHibernateFlushMode(readOnly ? FlushMode.MANUAL : FlushMode.AUTO);
         //If the bundle is initialized in multi-tenant mode, each session factory is tagged to
         //a tenant id. It will be used in encryption support to fetch the appropriate encryptor for the tenant.
         if(sessionFactory.getProperties().containsKey(TENANT_ID)) {
@@ -162,7 +162,7 @@ public class TransactionHandler {
 
     private void rollbackTransaction() {
         final Transaction txn = session.getTransaction();
-        if (txn != null && txn.getStatus() == TransactionStatus.ACTIVE) {
+        if (txn != null && txn.getStatus().canRollback()) {
             txn.rollback();
         }
     }

@@ -22,6 +22,7 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import io.appform.dropwizard.sharding.ShardInfoProvider;
 import io.appform.dropwizard.sharding.config.ShardingBundleOptions;
+import io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig;
 import io.appform.dropwizard.sharding.dao.interceptors.TimerObserver;
 import io.appform.dropwizard.sharding.dao.listeners.LoggingListener;
 import io.appform.dropwizard.sharding.dao.testdata.entities.Audit;
@@ -74,10 +75,11 @@ public class MultiTenantLookupDaoTest {
   private SessionFactory buildSessionFactory(String dbName) {
     var configuration = new Configuration();
     configuration.setProperty("hibernate.dialect",
-        "org.hibernate.dialect.H2Dialect");
+        TestDatabaseConfig.dialect());
     configuration.setProperty("hibernate.connection.driver_class",
-        "org.h2.Driver");
-    configuration.setProperty("hibernate.connection.url", "jdbc:h2:mem:" + dbName);
+        TestDatabaseConfig.driverClass());
+    configuration.setProperty("hibernate.connection.url", TestDatabaseConfig.url(dbName));
+        TestDatabaseConfig.applyCredentials(configuration);
     configuration.setProperty("hibernate.hbm2ddl.auto", "create");
     configuration.setProperty("hibernate.current_session_context_class", "managed");
     configuration.setProperty("hibernate.show_sql", "true");

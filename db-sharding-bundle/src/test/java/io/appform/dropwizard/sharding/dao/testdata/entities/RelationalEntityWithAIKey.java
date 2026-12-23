@@ -17,7 +17,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "relations")
+@Table(name = "relations_ai")
 public class RelationalEntityWithAIKey {
 
     @Id

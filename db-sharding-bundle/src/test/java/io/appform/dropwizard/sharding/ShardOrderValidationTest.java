@@ -1,6 +1,7 @@
 package io.appform.dropwizard.sharding;
 
 import io.appform.dropwizard.sharding.config.MultiTenantShardedHibernateFactory;
+import io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.junit.jupiter.api.Test;
@@ -26,7 +27,7 @@ public class ShardOrderValidationTest extends  MultiTenantDBShardingBundleTestBa
 
     @Test
     public void testShardOrderingIsPreserved() throws Exception {
-        final int shardCount = 1024;
+        final var shardCount = TestDatabaseConfig.isH2() ? 1024 : 16;
         final var shards = IntStream.range(0, shardCount)
                 .mapToObj(i -> createConfig("tenant1_" + i))
                 .collect(Collectors.toList());

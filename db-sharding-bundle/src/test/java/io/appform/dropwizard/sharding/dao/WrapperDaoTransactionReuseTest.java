@@ -5,7 +5,7 @@ import io.appform.dropwizard.sharding.dao.testdata.OrderDao;
 import io.appform.dropwizard.sharding.dao.testdata.entities.Order;
 import io.appform.dropwizard.sharding.dao.testdata.entities.OrderItem;
 import io.appform.dropwizard.sharding.sharding.BalancedShardManager;
-import io.appform.dropwizard.sharding.sharding.ShardManager;
+import io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
@@ -43,11 +43,13 @@ class WrapperDaoTransactionReuseTest {
     }
 
     private static Configuration getConfiguration(String dbName) {
-        Configuration configuration = new Configuration();
-        configuration.setProperty("hibernate.dialect", "org.hibernate.dialect.H2Dialect");
-        configuration.setProperty("hibernate.connection.driver_class", "org.h2.Driver");
+        final var configuration = new Configuration();
+        configuration.setProperty("hibernate.dialect", TestDatabaseConfig.dialect());
+        configuration.setProperty("hibernate.connection.driver_class", TestDatabaseConfig.driverClass());
         configuration.setProperty("hibernate.connection.url",
-                "jdbc:h2:mem:" + dbName + ";DB_CLOSE_DELAY=-1");
+                TestDatabaseConfig.url(dbName)
+                        + (TestDatabaseConfig.isH2() ? ";DB_CLOSE_DELAY=-1" : ""));
+        TestDatabaseConfig.applyCredentials(configuration);
         configuration.setProperty("hibernate.hbm2ddl.auto", "create-drop");
         configuration.setProperty("hibernate.current_session_context_class", "managed");
         return configuration;
@@ -58,7 +60,7 @@ class WrapperDaoTransactionReuseTest {
         for (int i = 0; i < 2; i++) {
             sessionFactories.add(buildSessionFactory("reuse_tx_db_" + i));
         }
-        ShardManager shardManager = new BalancedShardManager(sessionFactories.size());
+        final var shardManager = new BalancedShardManager(sessionFactories.size());
         dao = new WrapperDao<>(DBShardingBundleBase.DEFAULT_NAMESPACE, sessionFactories,
                 OrderDao.class, shardManager);
     }

@@ -9,6 +9,7 @@ import io.appform.dropwizard.sharding.observers.internal.ListenerTriggeringObser
 import io.appform.dropwizard.sharding.query.QuerySpec;
 import io.appform.dropwizard.sharding.sharding.BalancedShardManager;
 import io.appform.dropwizard.sharding.sharding.ShardManager;
+import io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.DiscriminatorColumn;
@@ -55,12 +56,13 @@ public class MultiTenantRelationalReadOnlyLockedContextTest {
   private MultiTenantRelationalDao<ClassicParent> classicParentRelationalDao;
 
   private SessionFactory buildSessionFactory(String dbName) {
-    Configuration configuration = new Configuration();
+    final var configuration = new Configuration();
     configuration.setProperty("hibernate.dialect",
-        "org.hibernate.dialect.H2Dialect");
+        TestDatabaseConfig.dialect());
     configuration.setProperty("hibernate.connection.driver_class",
-        "org.h2.Driver");
-    configuration.setProperty("hibernate.connection.url", "jdbc:h2:mem:" + dbName);
+        TestDatabaseConfig.driverClass());
+    configuration.setProperty("hibernate.connection.url", TestDatabaseConfig.url(dbName));
+        TestDatabaseConfig.applyCredentials(configuration);
     configuration.setProperty("hibernate.hbm2ddl.auto", "create");
     configuration.setProperty("hibernate.current_session_context_class", "managed");
     configuration.setProperty("hibernate.show_sql", "true");

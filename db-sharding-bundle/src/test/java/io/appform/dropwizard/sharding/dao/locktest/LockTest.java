@@ -23,6 +23,7 @@ import com.google.common.collect.Lists;
 import io.appform.dropwizard.sharding.DBShardingBundleBase;
 import io.appform.dropwizard.sharding.ShardInfoProvider;
 import io.appform.dropwizard.sharding.config.ShardingBundleOptions;
+import io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig;
 import io.appform.dropwizard.sharding.dao.LockedContext;
 import io.appform.dropwizard.sharding.dao.LookupDao;
 import io.appform.dropwizard.sharding.dao.MultiTenantLookupDao;
@@ -35,7 +36,6 @@ import io.appform.dropwizard.sharding.query.QuerySpec;
 import io.appform.dropwizard.sharding.query.QueryUtils;
 import java.util.function.Function;
 import io.appform.dropwizard.sharding.sharding.BalancedShardManager;
-import io.appform.dropwizard.sharding.sharding.ShardManager;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Root;
@@ -76,9 +76,10 @@ public class LockTest {
 
     private SessionFactory buildSessionFactory(String dbName) {
         Configuration configuration = new Configuration();
-        configuration.setProperty("hibernate.dialect", "org.hibernate.dialect.H2Dialect");
-        configuration.setProperty("hibernate.connection.driver_class", "org.h2.Driver");
-        configuration.setProperty("hibernate.connection.url", "jdbc:h2:mem:" + dbName);
+        configuration.setProperty("hibernate.dialect", TestDatabaseConfig.dialect());
+        configuration.setProperty("hibernate.connection.driver_class", TestDatabaseConfig.driverClass());
+        configuration.setProperty("hibernate.connection.url", TestDatabaseConfig.url(dbName));
+        TestDatabaseConfig.applyCredentials(configuration);
         configuration.setProperty("hibernate.hbm2ddl.auto", "create");
         configuration.setProperty("hibernate.current_session_context_class", "managed");
         configuration.setProperty("hibernate.show_sql", "true");
@@ -99,9 +100,9 @@ public class LockTest {
             SessionFactory sessionFactory = buildSessionFactory(String.format("db_%d", i));
             sessionFactories.add(sessionFactory);
         }
-        final ShardManager shardManager = new BalancedShardManager(sessionFactories.size());
-        final ShardingBundleOptions shardingOptions = ShardingBundleOptions.builder().build();
-        final ShardInfoProvider shardInfoProvider = new ShardInfoProvider("default");
+        final var shardManager = new BalancedShardManager(sessionFactories.size());
+        final var shardingOptions = ShardingBundleOptions.builder().build();
+        final var shardInfoProvider = new ShardInfoProvider("default");
         lookupDao = new LookupDao<>(DBShardingBundleBase.DEFAULT_NAMESPACE,
                 new MultiTenantLookupDao<>(Map.of(DBShardingBundleBase.DEFAULT_NAMESPACE, sessionFactories),
                         SomeLookupObject.class, Map.of(DBShardingBundleBase.DEFAULT_NAMESPACE, shardManager),
@@ -430,7 +431,7 @@ public class LockTest {
         assertEquals("Hello3", relationDao.get(parent2.getMyId(), child3.getId()).get().getValue());
         assertEquals("Parent 2", lookupDao.get(parent2Id).get().getName());
 
-        final boolean[] shouldUpdateNext = new boolean[1];
+        final var shouldUpdateNext = new boolean[1];
         shouldUpdateNext[0] = true;
 
         //test partial update

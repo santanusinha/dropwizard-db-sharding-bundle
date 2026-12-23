@@ -21,12 +21,12 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import io.appform.dropwizard.sharding.ShardInfoProvider;
 import io.appform.dropwizard.sharding.config.ShardingBundleOptions;
+import io.appform.dropwizard.sharding.testsupport.TestDatabaseConfig;
 import io.appform.dropwizard.sharding.dao.interceptors.DaoClassLocalObserver;
 import io.appform.dropwizard.sharding.dao.interceptors.EntityClassThreadLocalObserver;
 import io.appform.dropwizard.sharding.dao.interceptors.InterceptorTestUtil;
 import io.appform.dropwizard.sharding.dao.testdata.entities.RelationalEntity;
 import io.appform.dropwizard.sharding.dao.testdata.entities.RelationalEntityWithAIKey;
-import io.appform.dropwizard.sharding.observers.TransactionObserver;
 import io.appform.dropwizard.sharding.observers.internal.TerminalTransactionObserver;
 import io.appform.dropwizard.sharding.query.QueryUtils;
 import io.appform.dropwizard.sharding.query.QuerySpec;
@@ -71,10 +71,11 @@ public class MultiTenantRelationalDaoTest {
   private SessionFactory buildSessionFactory(String dbName) {
     Configuration configuration = new Configuration();
     configuration.setProperty("hibernate.dialect",
-        "org.hibernate.dialect.H2Dialect");
+        TestDatabaseConfig.dialect());
     configuration.setProperty("hibernate.connection.driver_class",
-        "org.h2.Driver");
-    configuration.setProperty("hibernate.connection.url", "jdbc:h2:mem:" + dbName);
+        TestDatabaseConfig.driverClass());
+    configuration.setProperty("hibernate.connection.url", TestDatabaseConfig.url(dbName));
+        TestDatabaseConfig.applyCredentials(configuration);
     configuration.setProperty("hibernate.hbm2ddl.auto", "create");
     configuration.setProperty("hibernate.current_session_context_class", "managed");
     configuration.addAnnotatedClass(RelationalEntity.class);
@@ -102,7 +103,7 @@ public class MultiTenantRelationalDaoTest {
     final Map<String, ShardInfoProvider> shardInfoProvider = Map.of("TENANT1",
         new ShardInfoProvider("TENANT1"),
         "TENANT2", new ShardInfoProvider("TENANT2"));
-    final TransactionObserver observer = new EntityClassThreadLocalObserver(
+    final var observer = new EntityClassThreadLocalObserver(
         new DaoClassLocalObserver(new TerminalTransactionObserver()));
     relationalDao = new MultiTenantRelationalDao<>(sessionFactories, RelationalEntity.class,
         this.shardManager,

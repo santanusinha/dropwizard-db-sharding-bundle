@@ -6,8 +6,11 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 import org.hibernate.Hibernate;
 import org.hibernate.HibernateException;
 import org.hibernate.NonUniqueResultException;
+import org.hibernate.ReplicationMode;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
+import org.hibernate.engine.internal.ForeignKeys;
+import org.hibernate.engine.spi.SessionImplementor;
 import org.hibernate.query.Query;
 
 import java.util.List;
@@ -175,15 +178,23 @@ public class AbstractDAO<E> {
      * checks (see the manual for discussion of unsaved-value checking).
      * <p>
      * This operation cascades to associated instances if the association is mapped with
-     * <code>cascade="save-update"</code>.
+     * <code>cascade="persist"</code> or <code>cascade="merge"</code>.
      * </p>
      *
      * @param entity a transient or detached instance containing new or updated state
      * @throws HibernateException
-     * @see Session#saveOrUpdate(Object)
+     * @see Session#merge(Object)
      */
     protected E persist(E entity) throws HibernateException {
-        currentSession().saveOrUpdate(requireNonNull(entity));
+        final var session = (SessionImplementor) currentSession();
+        if (session.contains(requireNonNull(entity))) {
+            return entity;
+        }
+        if (ForeignKeys.isTransient(null, entity, null, session)) {
+            session.persist(entity);
+        } else {
+            session.replicate(entity, ReplicationMode.OVERWRITE);
+        }
         return entity;
     }
 

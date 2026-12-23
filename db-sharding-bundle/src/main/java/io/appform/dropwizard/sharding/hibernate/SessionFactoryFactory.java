@@ -14,7 +14,8 @@ import org.hibernate.boot.registry.BootstrapServiceRegistryBuilder;
 import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
 import org.hibernate.cfg.AvailableSettings;
 import org.hibernate.cfg.Configuration;
-import org.hibernate.engine.jdbc.connections.internal.DatasourceConnectionProviderImpl;
+import org.hibernate.cfg.QuerySettings;
+import org.hibernate.engine.jdbc.connections.internal.DataSourceConnectionProvider;
 import org.hibernate.engine.jdbc.connections.spi.ConnectionProvider;
 import org.hibernate.service.ServiceRegistry;
 
@@ -82,7 +83,7 @@ public abstract class SessionFactoryFactory<T> implements DatabaseConfiguration<
 
     private ConnectionProvider buildConnectionProvider(final DataSource dataSource,
                                                        final Map<String, String> properties) {
-        final DatasourceConnectionProviderImpl connectionProvider = new DatasourceConnectionProviderImpl();
+        final var connectionProvider = new DataSourceConnectionProvider();
         connectionProvider.setDataSource(dataSource);
         Map<String, Object> newProperties = properties.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
         connectionProvider.configure(newProperties);
@@ -102,6 +103,7 @@ public abstract class SessionFactoryFactory<T> implements DatabaseConfiguration<
         configuration.setProperty(AvailableSettings.GENERATE_STATISTICS, "true");
         configuration.setProperty(AvailableSettings.ORDER_UPDATES, "true");
         configuration.setProperty(AvailableSettings.ORDER_INSERTS, "true");
+        configuration.setProperty(QuerySettings.CRITERIA_PLAN_CACHE_ENABLED, "true");
         for (Map.Entry<String, String> property : properties.entrySet()) {
             configuration.setProperty(property.getKey(), property.getValue());
         }

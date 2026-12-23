@@ -7,7 +7,7 @@
     <parent>
         <groupId>io.appform.dropwizard.sharding</groupId>
         <artifactId>db-sharding-bundle-root</artifactId>
-        <version>2.1.12-HIBERNATE6-RC7</version>
+        <version>2.1.12-HIBERNATE7-EA1</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
@@ -40,8 +40,8 @@
             </dependency>
             <dependency>
                 <groupId>com.fasterxml.jackson.datatype</groupId>
-                <artifactId>jackson-datatype-hibernate6</artifactId>
-                <version>${jackson-datatype-hibernate6.version}</version>
+                <artifactId>jackson-datatype-hibernate7</artifactId>
+                <version>${jackson-datatype-hibernate7.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.phaneesh</groupId>
