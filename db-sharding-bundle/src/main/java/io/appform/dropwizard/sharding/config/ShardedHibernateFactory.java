@@ -27,6 +27,9 @@ import org.hibernate.validator.constraints.NotEmpty;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
+
+import com.google.common.collect.Lists;
+
 import java.util.List;
 
 /**
